@@ -2,7 +2,8 @@
 <!-- Source for feature-graphic.png (Google Play feature graphic, 1024x500).
      Render at 3x for sharp screenshots, then downscale (Lanczos) to 1024x500 and 2048x1000:
        Chrome --headless=new --hide-scrollbars --force-device-scale-factor=3 --window-size=1024,500 --screenshot=fg@3x.png feature-graphic.html
-       python3 -c "from PIL import Image as I; i=I.open('fg@3x.png').convert('RGB'); i.resize((1024,500),I.LANCZOS).save('feature-graphic.png'); i.resize((2048,1000),I.LANCZOS).save('feature-graphic@2x.png')" -->
+       python3 -c "from PIL import Image as I; i=I.open('fg@3x.png').convert('RGB'); i.resize((1024,500),I.LANCZOS).save('feature-graphic.png'); i.resize((2048,1000),I.LANCZOS).save('feature-graphic@2x.png')"
+     1280x640 (GitHub social preview): open feature-graphic.html#1280 with --window-size=1280,640 and resize the 3x shot to 1280x640. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,17 +13,17 @@
     width: 1024px; height: 500px; overflow: hidden; position: relative;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     background:
-      radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.45), transparent 45%),
-      radial-gradient(circle at 10% 110%, rgba(8, 66, 160, 0.9), transparent 55%),
-      linear-gradient(135deg, #1967d2 0%, #1557b0 55%, #0842a0 100%);
-    color: #fff;
+      radial-gradient(circle at 82% 30%, rgba(25, 103, 210, 0.16), transparent 45%),
+      radial-gradient(circle at 5% 105%, rgba(168, 199, 250, 0.45), transparent 50%),
+      linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #e8f0fe 100%);
+    color: #202124;
   }
   /* Faint dataset grid in the background */
   .grid {
     position: absolute; inset: 0;
     background-image:
-      linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+      linear-gradient(rgba(25,103,210,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(25,103,210,0.07) 1px, transparent 1px);
     background-size: 32px 32px;
     mask-image: linear-gradient(90deg, #000 0%, transparent 70%);
   }
@@ -30,23 +31,24 @@
           display: flex; flex-direction: column; justify-content: center; }
   .brand { display: flex; align-items: center; gap: 18px; }
   .brand img { width: 76px; height: 76px; border-radius: 22px;
-               box-shadow: 0 10px 30px rgba(4, 30, 73, 0.45), 0 0 0 2px rgba(255,255,255,0.25); }
-  .brand h1 { margin: 0; font-size: 58px; font-weight: 800; letter-spacing: -1.5px; }
+               box-shadow: 0 10px 26px rgba(25, 103, 210, 0.30); }
+  .brand h1 { margin: 0; font-size: 58px; font-weight: 800; letter-spacing: -1.5px; color: #041e49; }
   .tagline { margin: 18px 0 0; font-size: 26px; line-height: 1.25; font-weight: 600; }
-  .tagline span { color: #a8c7fa; }
+  .tagline span { color: #1967d2; }
   .chips { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
   .chip { font-size: 15px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
-          background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); }
+          background: #ffffff; color: #1967d2; border: 1px solid #d3e3fd;
+          box-shadow: 0 1px 2px rgba(60, 64, 67, 0.12); }
   .tech { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .tech span { font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 8px;
-               background: rgba(4, 30, 73, 0.35); color: #d3e3fd; border: 1px solid rgba(168, 199, 250, 0.25); }
+               background: #d3e3fd; color: #041e49; }
   .repo { display: flex; align-items: center; gap: 9px; margin-top: 18px; font-size: 16px; font-weight: 600;
-          color: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .repo svg { width: 22px; height: 22px; fill: #fff; flex: none; }
+          color: #3c4043; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .repo svg { width: 22px; height: 22px; fill: #202124; flex: none; }
   .phone {
     position: absolute; width: 196px; height: 425px; border-radius: 18px; background: #0b0c0e;
     padding: 8px; box-sizing: border-box;
-    box-shadow: 0 24px 50px rgba(4, 30, 73, 0.55), 0 0 0 1.5px rgba(255,255,255,0.18);
+    box-shadow: 0 24px 48px rgba(32, 33, 36, 0.28), 0 4px 12px rgba(32, 33, 36, 0.12);
   }
   .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 12px; display: block; }
   .p1 { left: 600px; top: 58px; transform: rotate(-7deg); }
@@ -56,14 +58,16 @@
     position: absolute; left: 742px; top: 392px; transform: rotate(-2deg);
     background: #fff; color: #202124; font-size: 15px; font-weight: 700;
     padding: 9px 14px; border-radius: 14px; display: flex; align-items: center; gap: 8px;
-    box-shadow: 0 10px 24px rgba(4, 30, 73, 0.4);
+    box-shadow: 0 10px 24px rgba(32, 33, 36, 0.22), 0 0 0 1px #dadce0;
   }
+  .stage { position: absolute; left: 0; top: 0; width: 1024px; height: 500px; transform-origin: 0 0; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: #188038; }
 </style>
 </head>
 <body>
   <div class="grid"></div>
 
+  <div class="stage">
   <div class="left">
     <div class="brand">
       <img src="icon-512.png" alt="">
@@ -87,5 +91,18 @@
   <div class="phone p1"><img src="screenshots/2.jpg" alt=""></div>
   <div class="phone p2"><img src="screenshots/6.jpg" alt=""></div>
   <div class="badge"><span class="dot"></span>Auto-sorted into “Kodee”</div>
+  </div>
+
+  <script>
+    // Open as feature-graphic.html#1280 for the 1280x640 version (GitHub social preview):
+    // the same 1024x500 layout scaled 1.25x and centred on a taller background.
+    if (location.hash === '#1280') {
+      document.body.style.width = '1280px';
+      document.body.style.height = '640px';
+      const stage = document.querySelector('.stage');
+      stage.style.transform = 'scale(1.25)';
+      stage.style.top = ((640 - 500 * 1.25) / 2) + 'px';
+    }
+  </script>
 </body>
 </html>
