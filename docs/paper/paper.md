@@ -101,7 +101,7 @@ measured accuracy [Barz and Denzler, 2020]. Our evaluation excludes the held-out
 
 # 3 System overview
 
-DataDroid is written in Kotlin Multiplatform with Compose Multiplatform UI. About 85% of the Kotlin code, including
+DataDroid is written in Kotlin Multiplatform with Compose Multiplatform UI. About 87% of the Kotlin code, including
 the UI, storage, preprocessing, embedding cache and matcher, is shared between Android and iOS. Only the camera,
 image codecs, pickers, share sheet, zip inflation and model runtime are platform-specific. As a result, both platforms label images with
 identical logic. Figure 1 shows the pipeline.

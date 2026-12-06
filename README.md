@@ -37,6 +37,7 @@ Everything runs on the device, including the auto-sort model, so no image ever l
 - [Architecture](#architecture)
 - [Tests](#tests)
 - [License and attribution](#license-and-attribution)
+- [Contest essay](#contest-essay)
 
 
 ## Demo
@@ -250,8 +251,8 @@ A two-minute tour, on either platform:
 
 ## Architecture
 
-Most of the code is shared. About 85% of the app's Kotlin lives in `commonMain` (roughly 7,200 lines),
-against about 490 lines in `androidMain` and 760 in `iosMain`. The Android and iOS app shells are a few
+Most of the code is shared. About 87% of the app's Kotlin lives in `commonMain` (roughly 9,600 lines),
+against about 570 lines in `androidMain` and 800 in `iosMain`. The Android and iOS app shells are a few
 dozen lines each.
 
 <p align="center">
@@ -293,6 +294,10 @@ image embedders from
 [Google MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/image_embedder) (Apache 2.0),
 uses LiteRT on Android and the TensorFlow Lite C runtime on iOS (Apache 2.0), and includes Material Design
 icon paths (Apache 2.0). See [NOTICE](NOTICE) for details and sources.
+
+## Contest essay
+
+The essay for the Kotlin Multiplatform Contest is in [docs/ESSAY.md](docs/ESSAY.md).
 
 ## Author
 
