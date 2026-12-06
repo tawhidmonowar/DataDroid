@@ -705,6 +705,31 @@ pre {
   font-size: 0.9rem;
 }
 
+/* ---------- Demo video ---------- */
+
+.video-frame {
+  max-width: 880px;
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: var(--shadow-lg);
+}
+
+.video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-link {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
 /* ---------- Screenshots ---------- */
 
 .gallery {
@@ -804,18 +829,18 @@ pre {
 }
 
 .share-bar .common {
-  flex: 85;
+  flex: 87;
   background: var(--primary);
   color: var(--on-primary);
 }
 
 .share-bar .android {
-  flex: 6;
+  flex: 5;
   background: var(--android);
 }
 
 .share-bar .ios {
-  flex: 9;
+  flex: 8;
   background: var(--ios);
 }
 
