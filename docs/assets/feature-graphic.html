@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!-- Source for feature-graphic.png (Google Play feature graphic, 1024x500).
+     Render at 3x for sharp screenshots, then downscale (Lanczos) to 1024x500 and 2048x1000:
+       Chrome --headless=new --hide-scrollbars --force-device-scale-factor=3 --window-size=1024,500 --screenshot=fg@3x.png feature-graphic.html
+       python3 -c "from PIL import Image as I; i=I.open('fg@3x.png').convert('RGB'); i.resize((1024,500),I.LANCZOS).save('feature-graphic.png'); i.resize((2048,1000),I.LANCZOS).save('feature-graphic@2x.png')" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1024px; height: 500px; overflow: hidden; position: relative;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.45), transparent 45%),
+      radial-gradient(circle at 10% 110%, rgba(8, 66, 160, 0.9), transparent 55%),
+      linear-gradient(135deg, #1967d2 0%, #1557b0 55%, #0842a0 100%);
+    color: #fff;
+  }
+  /* Faint dataset grid in the background */
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(90deg, #000 0%, transparent 70%);
+  }
+  .left { position: absolute; left: 64px; top: 0; bottom: 0; width: 480px;
+          display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .brand img { width: 76px; height: 76px; border-radius: 22px;
+               box-shadow: 0 10px 30px rgba(4, 30, 73, 0.45), 0 0 0 2px rgba(255,255,255,0.25); }
+  .brand h1 { margin: 0; font-size: 58px; font-weight: 800; letter-spacing: -1.5px; }
+  .tagline { margin: 18px 0 0; font-size: 26px; line-height: 1.25; font-weight: 600; }
+  .tagline span { color: #a8c7fa; }
+  .chips { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .chip { font-size: 15px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+          background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); }
+  .tech { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .tech span { font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 8px;
+               background: rgba(4, 30, 73, 0.35); color: #d3e3fd; border: 1px solid rgba(168, 199, 250, 0.25); }
+  .repo { display: flex; align-items: center; gap: 9px; margin-top: 18px; font-size: 16px; font-weight: 600;
+          color: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .repo svg { width: 22px; height: 22px; fill: #fff; flex: none; }
+  .phone {
+    position: absolute; width: 196px; height: 425px; border-radius: 18px; background: #0b0c0e;
+    padding: 8px; box-sizing: border-box;
+    box-shadow: 0 24px 50px rgba(4, 30, 73, 0.55), 0 0 0 1.5px rgba(255,255,255,0.18);
+  }
+  .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 12px; display: block; }
+  .p1 { left: 600px; top: 58px; transform: rotate(-7deg); }
+  .p2 { left: 790px; top: 28px; transform: rotate(5deg); }
+  /* Live auto-sort label callout */
+  .badge {
+    position: absolute; left: 742px; top: 392px; transform: rotate(-2deg);
+    background: #fff; color: #202124; font-size: 15px; font-weight: 700;
+    padding: 9px 14px; border-radius: 14px; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 10px 24px rgba(4, 30, 73, 0.4);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #188038; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <div class="left">
+    <div class="brand">
+      <img src="icon-512.png" alt="">
+      <h1>DataDroid</h1>
+    </div>
+    <p class="tagline">Build image datasets on your phone.<br><span>With AI on-device.</span></p>
+    <div class="chips">
+      <div class="chip">Live auto-sort</div>
+      <div class="chip">Works offline</div>
+      <div class="chip">Ready-to-train export</div>
+    </div>
+    <div class="tech">
+      <span>Android</span><span>iOS</span><span>Kotlin Multiplatform</span><span>Compose Multiplatform</span>
+    </div>
+    <div class="repo">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      github.com/tawhidmonowar/DataDroid
+    </div>
+  </div>
+
+  <div class="phone p1"><img src="screenshots/2.jpg" alt=""></div>
+  <div class="phone p2"><img src="screenshots/6.jpg" alt=""></div>
+  <div class="badge"><span class="dot"></span>Auto-sorted into “Kodee”</div>
+</body>
+</html>
