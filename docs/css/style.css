@@ -498,7 +498,7 @@ pre {
   width: min(240px, 62vw);
   flex-shrink: 0;
   padding: 8px;
-  border-radius: 36px;
+  border-radius: 20px;
   background: #1f1f1f;
   box-shadow: var(--shadow-lg);
 }
@@ -510,7 +510,7 @@ pre {
 .screen {
   position: relative;
   aspect-ratio: 9 / 19.5;
-  border-radius: 28px;
+  border-radius: 12px;
   overflow: hidden;
   background: linear-gradient(160deg, var(--primary-container), var(--surface));
 }

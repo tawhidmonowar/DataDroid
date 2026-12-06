@@ -28,6 +28,7 @@ Everything runs on the device, including the auto-sort model, so no image ever l
 ## Contents
 
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Requirements](#requirements)
 - [Run on Android](#run-on-android)
 - [Run on iOS](#run-on-ios)
@@ -74,6 +75,31 @@ Everything runs on the device, including the auto-sort model, so no image ever l
   not inside it, so a training tool pointed at `Animal_Dataset/` doesn't take them for a class;
   `metadata.json` names the folder (`"unknownFolder": "unknown"`). The same zips (or any zip of class
   folders) can be imported as a new dataset, and their unknown images go back under **Unknown**.
+
+## Screenshots
+
+Datasets, classes and class balance; auto-sort matching objects live in the camera, and marking an unfamiliar one
+as Unknown; and image settings. Screenshots are from Android; the iOS app shares the same interface.
+
+<p align="center">
+  <img src="docs/assets/screenshots/1.jpg" alt="Home screen with a dataset" width="200">
+  <img src="docs/assets/screenshots/2.jpg" alt="Dataset with classes, image counts and samples" width="200">
+  <img src="docs/assets/screenshots/3.jpg" alt="Dataset menu with rename, import and image settings" width="200">
+  <img src="docs/assets/screenshots/4.jpg" alt="Class balance with per-class bars" width="200">
+</p>
+
+<p align="center">
+  <img src="docs/assets/screenshots/5.jpg" alt="Auto-sort camera matching a bottle" width="200">
+  <img src="docs/assets/screenshots/6.jpg" alt="Auto-sort camera matching a toy" width="200">
+  <img src="docs/assets/screenshots/7.jpg" alt="Auto-sort camera matching a remote" width="200">
+  <img src="docs/assets/screenshots/8.jpg" alt="Auto-sort camera matching a book" width="200">
+</p>
+
+<p align="center">
+  <img src="docs/assets/screenshots/9.jpg" alt="Auto-sort camera matching a notebook" width="200">
+  <img src="docs/assets/screenshots/10.jpg" alt="Auto-sort camera marking an unfamiliar mug as Unknown" width="200">
+  <img src="docs/assets/screenshots/11.jpg" alt="Settings for image size, format and auto-sort model" width="200">
+</p>
 
 ## Requirements
 
