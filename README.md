@@ -224,30 +224,6 @@ incremental.
 On the simulator, use the photo library, **Import class folders** or **Import dataset (.zip)** to add images
 instead of the camera. Drag images onto the simulator window to add them to its Photos library.
 
-## Try the key features
-
-A two-minute tour, on either platform:
-
-1. **Create a dataset.** On the home screen, tap **New dataset** and give it a name, such as "Desk objects".
-2. **Fill two classes.** Rename `Class 1` to `mug` and tap **Capture**. The camera starts on `mug`: tap
-   the shutter for one image, or hold it to record about 5 frames a second. Tap **New class** in the chip row,
-   name it `pen`, and capture some pens. Aim for 20 or more images per class; each class's progress bar fills
-   as you go. The gallery button beside the shutter adds photos from the library instead.
-3. **Auto-sort.** Tap the **Auto** chip and point the camera at a mug or a pen. The label over the viewfinder
-   shows the closest class and how similar it is, and captures go straight to that class. Capture something
-   new, like a phone: it waits under **Unknown** (the badge beside the shutter), where **New class** turns it
-   into a third class. Photos from the library are sorted the same way while **Auto** is on.
-4. **Watch the class balance.** Back on the dataset, the line under the title says how many classes are
-   ready. Tap it for per-class counts and warnings about empty, small or imbalanced classes.
-5. **Review.** Tap a thumbnail to view images full screen: swipe between them, pinch to zoom, and **Move to…**
-   or **Delete** (with **Undo**). **See all** opens the gallery; long-press to select several images.
-6. **Change image settings.** In **Settings**, choose a size (Original, Fit or Square) and a format (JPEG,
-   PNG or WebP) for new datasets. Use **Image settings** in a dataset's menu to change it for one dataset.
-7. **Export.** Tap **Export**, then **Export ZIP**, and share the zip through the system share sheet. It holds one folder per
-   class plus `metadata.json`.
-8. **Import.** Back on the home screen, use **Import dataset (.zip)** on the zip you just exported to get it
-   back as a new dataset.
-
 ## Architecture
 
 Most of the code is shared. About 85% of the app's Kotlin lives in `commonMain` (roughly 7,200 lines),
