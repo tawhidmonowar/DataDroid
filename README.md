@@ -107,7 +107,7 @@ Everything runs on the device, including the auto-sort model, so no image ever l
 
   ```
   Animal_Dataset/
-  ├── metadata.json      {"name": "Animal Dataset", "classes": ["cat", "dog", "bird"], "imageCount": 2438}
+  ├── metadata.json
   ├── cat/cat_0001.jpg
   ├── dog/dog_0001.png
   └── bird/bird_0001.jpg
