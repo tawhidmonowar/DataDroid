@@ -25,17 +25,6 @@ Everything runs on the device, including the auto-sort model, so no image ever l
 
 **Platforms:** Android (phone and tablet, Android 7.0+) and iOS (iPhone and iPad, iOS 18.2+).
 
-## Contents
-
-- [Features](#features)
-- [Requirements](#requirements)
-- [Run on Android](#run-on-android)
-- [Run on iOS](#run-on-ios)
-- [Try the key features](#try-the-key-features)
-- [Architecture](#architecture)
-- [Tests](#tests)
-- [License and attribution](#license-and-attribution)
-
 ## Features
 
 - **Datasets**: create, rename, delete; each starts with one class.
@@ -216,6 +205,3 @@ icon paths (Apache 2.0). See [NOTICE](NOTICE) for details and sources.
 
 **Tawhid Monowar** - *Computer Science & Engineering Student* <br>
 [LinkedIn](https://www.linkedin.com/in/tawhidmonowar) | [Portfolio](https://tawhidmonowar.github.io)  | [Email](mailto:tawhidmonowar@duck.com)
-
-The contest essay is in [ESSAY.md](docs/ESSAY.md), and the paper on the auto-sort matcher is in
-[docs/paper/paper.md](docs/paper/paper.md).
