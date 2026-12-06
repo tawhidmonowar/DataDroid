@@ -82,19 +82,32 @@ Everything runs on the device, including the auto-sort model, so no image ever l
 Datasets, classes and class balance; auto-sort matching objects live in the camera, and marking an unfamiliar one
 as Unknown; and image settings. Screenshots are from Android; the iOS app shares the same interface.
 
-<p align="center">
-  <img src="docs/assets/screenshots/2.jpg" alt="Dataset with classes, image counts and samples" width="200">
-  <img src="docs/assets/screenshots/4.jpg" alt="Class balance with per-class bars" width="200">
-  <img src="docs/assets/screenshots/5.jpg" alt="Auto-sort camera matching a bottle" width="200">
-  <img src="docs/assets/screenshots/6.jpg" alt="Auto-sort camera matching a toy" width="200">
-</p>
-
-<p align="center">
-  <img src="docs/assets/screenshots/8.jpg" alt="Auto-sort camera matching a book" width="200">
-  <img src="docs/assets/screenshots/9.jpg" alt="Auto-sort camera matching a notebook" width="200">
-  <img src="docs/assets/screenshots/10.jpg" alt="Auto-sort camera marking an unfamiliar mug as Unknown" width="200">
-  <img src="docs/assets/screenshots/11.jpg" alt="Settings for image size, format and auto-sort model" width="200">
-</p>
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/assets/screenshots/2.jpg" alt="Dataset with classes, image counts and samples" width="200"></td>
+    <td align="center"><img src="docs/assets/screenshots/4.jpg" alt="Class balance with per-class bars" width="200"></td>
+    <td align="center"><img src="docs/assets/screenshots/5.jpg" alt="Auto-sort camera matching a bottle" width="200"></td>
+    <td align="center"><img src="docs/assets/screenshots/6.jpg" alt="Auto-sort camera matching a toy" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Classes and samples</sub></td>
+    <td align="center"><sub>Class balance</sub></td>
+    <td align="center"><sub>Auto-sort: bottle</sub></td>
+    <td align="center"><sub>Auto-sort: toy</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/screenshots/8.jpg" alt="Auto-sort camera matching a book" width="200"></td>
+    <td align="center"><img src="docs/assets/screenshots/9.jpg" alt="Auto-sort camera matching a notebook" width="200"></td>
+    <td align="center"><img src="docs/assets/screenshots/10.jpg" alt="Auto-sort camera marking an unfamiliar mug as Unknown" width="200"></td>
+    <td align="center"><img src="docs/assets/screenshots/11.jpg" alt="Settings for image size, format and auto-sort model" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Auto-sort: book</sub></td>
+    <td align="center"><sub>Auto-sort: notebook</sub></td>
+    <td align="center"><sub>Unknown detection</sub></td>
+    <td align="center"><sub>Settings</sub></td>
+  </tr>
+</table>
 
 ## Requirements
 
