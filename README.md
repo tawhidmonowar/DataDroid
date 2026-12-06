@@ -172,40 +172,9 @@ Most of the code is shared. About 85% of the app's Kotlin lives in `commonMain` 
 against about 490 lines in `androidMain` and 760 in `iosMain`. The Android and iOS app shells are a few
 dozen lines each.
 
-```mermaid
-flowchart TB
-    subgraph Apps["App shells"]
-        Android["androidApp<br/>(Android)"]
-        iOS["iosApp<br/>(SwiftUI host)"]
-    end
-
-    subgraph Shared["shared module (Kotlin Multiplatform)"]
-        Presentation["presentation<br/>Compose UI · MVI ViewModels · navigation"]
-        Domain["domain<br/>models · use cases · repository interfaces"]
-        Data["data<br/>file storage · zip import/export · image processing · auto-sort"]
-        Platform["core.platform<br/>expect / actual boundaries"]
-        DI["core.di<br/>Koin"]
-    end
-
-    subgraph Device["On-device platform services"]
-        Camera["Camera<br/>CameraX · AVFoundation"]
-        Model["Image model runtime<br/>LiteRT · TensorFlow Lite C"]
-        System["Pickers · share sheet · image codecs"]
-        Files[("App files<br/>datasets, images, embeddings")]
-    end
-
-    Android --> Presentation
-    iOS --> Presentation
-    DI -.-> Presentation
-    Presentation --> Domain
-    Data -- implements --> Domain
-    Data --> Platform
-    Presentation --> Platform
-    Data --> Files
-    Platform --> Camera
-    Platform --> Model
-    Platform --> System
-```
+<p align="center">
+  <img alt="DataDroid system overview: Android and iOS app shells run the shared Kotlin Multiplatform module (presentation, domain, data, core.platform, core.di), which calls on-device camera, model runtime, system services and app files" src="docs/assets/system-diagram.png" width="100%">
+</p>
 
 A single `shared` module holds everything, layered by package under `org.onedroid.dataset`:
 
