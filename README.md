@@ -27,6 +27,7 @@ Everything runs on the device, including the auto-sort model, so no image ever l
 
 ## Contents
 
+- [Demo](#demo)
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Requirements](#requirements)
@@ -38,30 +39,71 @@ Everything runs on the device, including the auto-sort model, so no image ever l
 - [License and attribution](#license-and-attribution)
 
 
+## Demo
+
+▶️ **[Watch the demo video](https://drive.google.com/file/d/1b_TivJtaGTHIT2_ssrDqxO-FXgBVm2u5/view)** (Google Drive)
+
 ## Features
 
-- **Datasets**: create, rename, delete; each starts with one class.
-- **Classes**: add, rename inline, clear, delete. Class names are unique per dataset.
-- **Capture**: one full-screen camera for the whole dataset. Chips under the square viewfinder choose where
-  images go: **Auto**, or one class. Tap the shutter for one image, hold it to record (~5 frames/s, 640×640
-  square, what the viewfinder shows). Photos from the library go the same way. Images can also be added
-  from a folder per class, or imported as a folder or zip of class folders (merged by class name).
-  Originals are kept unchanged; files that aren't decodable images are skipped.
-- **Auto-sort**: capture without choosing a class. An on-device model (MobileNetV3-Small by default, or
-  MobileNetV3-Large or DINOv2 ViT-S/14, chosen in Settings) embeds each image and
-  saves it to the class whose images it's most like, with a live label over the viewfinder. Images unlike
-  every class wait under **Unknown** (kept on disk, so closing the camera or the app loses none), where they
-  can start a new class, join an existing one, or be discarded. "Unknown detection" sets how alike an image
-  must be to a class (0 turns it off). Embeddings are cached per dataset and model (`embeddings.bin` for Small),
-  so each image is only analysed once per model.
-- **Review**: per class, a progress bar towards 20 images and the newest thumbnails; a gallery with
-  multi-select to move or delete; and a full-screen viewer to swipe through images, zoom, move or delete.
-  Deletes can be undone for a few seconds.
-- **Class balance**: how many classes are ready, image counts, per-class bars, and warnings for empty, small
-  (<20 images) or imbalanced (largest ≥ 1.5× smallest) classes.
-- **Image settings**: store images as captured, or resize (fit or square) and convert to JPEG, PNG or WebP,
-  as an app default or per dataset.
-- **Export**: a zip of the dataset folder, shared through the system share sheet:
+### Datasets and classes
+
+- Create, rename and delete datasets. Each new dataset starts with one class.
+- Add, rename, clear and delete classes. Class names are unique within a dataset.
+- Each class shows its image count, a progress bar towards 20 images and its newest thumbnails.
+
+### Capture
+
+- One full-screen camera for the whole dataset, with a square viewfinder.
+- Chips under the viewfinder choose where images go: **Auto**, or one class. A new class can be added from the chip row.
+- Tap the shutter for one image, or hold it to record about 5 frames a second.
+- Switch between the front and back cameras.
+- A counter shows how many images were taken in this session.
+- Pick photos from the library; they go to the chosen class, or are auto-sorted.
+
+### Auto-sort (on-device AI)
+
+- Captured images go to the class they look most like, with a live label and similarity score over the viewfinder.
+- Images unlike every class wait under **Unknown**. From there they can start a new class, join an existing one, or be discarded. They are kept on disk, so closing the app loses none.
+- **Unknown detection** sets how alike an image must be to a class (0 turns it off).
+- Three models to choose from in Settings:
+  - MobileNetV3-Small (default): about 4 MB, fastest.
+  - MobileNetV3-Large: about 11 MB, richer features.
+  - DINOv2 ViT-S/14: about 23 MB, slowest, most accurate.
+- Each image is analysed once per model. Results are cached, so switching back to a model is instant.
+
+### Image size, format and compression
+
+- **Image size:** Original, **Fit** (longest side at most the chosen size, keeping the aspect ratio) or
+  **Square** (center-cropped). Size presets from 128 to 1024 px (default 224 px), or any size from 32 to 4096 px.
+- **Format:** Original, JPEG, PNG or WebP.
+- **Compression quality:** 10 to 100 for JPEG and WebP, with **High** (95), **Balanced** (85) and **Small** (70)
+  presets. The default is 90.
+- Set it as the app default in Settings, or per dataset from the dataset menu.
+- When the settings change, images already in the dataset can be converted too.
+- The default keeps every image exactly as captured.
+
+### Import
+
+- Add images to a class from the photo library or a folder.
+- Import a folder or zip of class folders, into an existing dataset (merged by class name) or as a new dataset.
+- For nested folders, choose how classes are named: top folder, last folder or full path.
+- `train` / `validation` / `test` split folders can be merged into one set of classes.
+- Files that aren't images are skipped.
+
+### Review
+
+- Gallery per class with multi-select to move or delete images.
+- Full-screen viewer: swipe between images, pinch to zoom, move or delete.
+- Deletes can be undone for a few seconds.
+
+### Class balance
+
+- Shows how many classes are ready, total images and images per class, with a bar for each class.
+- Warns about too few classes, empty classes, classes under 20 images, and imbalance (largest class 1.5× the smallest or more).
+
+### Export
+
+- Export the dataset as a zip and share it through the system share sheet:
 
   ```
   Animal_Dataset/
@@ -72,10 +114,16 @@ Everything runs on the device, including the auto-sort model, so no image ever l
   unknown/unknown_0001.jpg
   ```
 
-  Empty classes are left out. Unknown images, if any, go in an `unknown` folder beside the dataset folder,
-  not inside it, so a training tool pointed at `Animal_Dataset/` doesn't take them for a class;
-  `metadata.json` names the folder (`"unknownFolder": "unknown"`). The same zips (or any zip of class
-  folders) can be imported as a new dataset, and their unknown images go back under **Unknown**.
+- Works with folder-based loaders such as PyTorch `ImageFolder` and Keras `image_dataset_from_directory`.
+- Empty classes are left out. Unknown images go in an `unknown` folder beside the dataset folder, so training
+  tools don't take them for a class.
+- An exported zip can be imported again as a new dataset; its unknown images go back under **Unknown**.
+
+### Privacy and platform
+
+- Everything runs on the device, including the AI models. No account, and no image leaves the phone.
+- Android 7.0+ and iOS 18.2+, on phones and tablets, from one shared Kotlin Multiplatform codebase.
+- Light and dark themes follow the system.
 
 ## Screenshots
 
