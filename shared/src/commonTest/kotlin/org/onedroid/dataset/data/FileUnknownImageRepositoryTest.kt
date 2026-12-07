@@ -58,7 +58,6 @@ class FileUnknownImageRepositoryTest {
         val id = newDataset()
         val kept = FileUnknownImageRepository(paths).add(id, fakeJpeg("cup"), "preview".encodeToByteArray()).value()
 
-        // A new repository, as after a restart, reads them back.
         val restarted = FileUnknownImageRepository(paths)
         assertEquals(listOf(kept), restarted.observe(id).first().map { it.id })
         assertContentEquals(fakeJpeg("cup"), restarted.read(id, kept).value())
@@ -119,7 +118,6 @@ class FileUnknownImageRepositoryTest {
         val result = FileUnknownImages(datasets, unknowns)(id, unknowns.observe(id).first(), UnknownDestination.ExistingClass(classId)).value()
         assertEquals(1, result.added)
         assertEquals(1, result.skipped)
-        // The image that couldn't be saved isn't dropped.
         assertEquals(listOf(junk), unknowns.observe(id).first().map { it.id })
     }
 

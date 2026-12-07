@@ -15,21 +15,17 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** An image written in some format; [extension] names the format. */
 class EncodedImage(val bytes: ByteArray, val extension: String)
 
-/** Image work the data layer needs, behind an interface so storage can be tested without codecs. */
+/** An interface so storage can be tested without codecs. */
 interface ImageProcessor {
-    /** Formats [convert] can write here; always includes [OutputFormat.ORIGINAL]. */
+    /** Always includes [OutputFormat.ORIGINAL]. */
     val supportedFormats: Set<OutputFormat>
 
-    /** A [size]-pixel square JPEG preview; throws [IllegalArgumentException] if [bytes] can't be decoded. */
+    /** Throws [IllegalArgumentException] if [bytes] can't be decoded. */
     fun thumbnail(bytes: ByteArray, size: Int): ByteArray
 
-    /**
-     * [bytes] resized and encoded as [settings] say, never scaled up. Throws [IllegalArgumentException] if
-     * the bytes can't be decoded. Call only for settings that aren't passthrough.
-     */
+    /** Never scales up. Call only for settings that aren't passthrough. */
     fun convert(bytes: ByteArray, settings: ImageSettings): EncodedImage
 }
 
@@ -52,10 +48,7 @@ class PlatformImageProcessor : ImageProcessor {
         return EncodedImage(image.encode(format, settings.quality), requireNotNull(format.extension))
     }
 
-    /**
-     * The longest side [bytes] can be converted at while staying within [MAX_PIXELS], so a very large photo
-     * is scaled down instead of needing several full-size pixel buffers, which runs out of memory on phones.
-     */
+    /** Several full-size pixel buffers of a very large photo run out of memory on phones. */
     private fun maxSideWithinPixelLimit(bytes: ByteArray): Int {
         val (width, height) = imageDimensions(bytes)
         val pixels = width.toLong() * height
@@ -63,7 +56,7 @@ class PlatformImageProcessor : ImageProcessor {
         return (max(width, height) * sqrt(MAX_PIXELS.toDouble() / pixels)).toInt().coerceAtLeast(1)
     }
 
-    /** The format an image is re-encoded in when it should keep its own: its own if writable, else JPEG. */
+    /** Its own format if writable, else JPEG. */
     private fun sourceFormat(bytes: ByteArray): OutputFormat {
         val own = OutputFormat.entries.firstOrNull { it.extension != null && it.extension == ImageFormat.extensionOf(bytes) }
         return own?.takeIf { it in supportedFormats } ?: OutputFormat.JPEG

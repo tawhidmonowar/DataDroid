@@ -179,10 +179,6 @@ fun CaptureRoot(
     CaptureScreen(state = state, onAction = viewModel::onAction, onPickPhotos = pickPhotos, snackbar = snackbar, cameraEnabled = settled)
 }
 
-/**
- * A full-screen camera. The chips under the viewfinder choose where images go: Auto sorts each into the class
- * it looks like, a class chip saves everything to that class. Tap the shutter for one image, hold it to record.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CaptureScreen(
@@ -214,7 +210,6 @@ fun CaptureScreen(
                     )
                 }
                 if (maxWidth > maxHeight) {
-                    // Landscape and tablets: viewfinder on the left, controls beside it.
                     Row(Modifier.fillMaxSize()) {
                         viewfinder(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true))
                         Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -341,10 +336,6 @@ private fun Viewfinder(state: CaptureState, held: Boolean, cameraEnabled: Boolea
     }
 }
 
-/**
- * How many images the shutter has taken since the screen opened, large in the middle of the viewfinder while
- * it's down; each new number pops in like a countdown.
- */
 @Composable
 private fun ShotCounter(visible: Boolean, count: Int, modifier: Modifier) {
     AnimatedVisibility(visible = visible, enter = fadeIn(tween(SHOT_FADE_MS)), exit = fadeOut(tween(SHOT_FADE_MS)), modifier = modifier) {
@@ -371,7 +362,6 @@ private fun ShotCounter(visible: Boolean, count: Int, modifier: Modifier) {
     }
 }
 
-/** Where the current view would go under auto-sort, over the bottom of the viewfinder. */
 @Composable
 private fun PredictionPill(state: CaptureState, modifier: Modifier) {
     val autoSort = state.autoSort
@@ -474,7 +464,6 @@ private fun StatusLine(state: CaptureState) {
     }
 }
 
-/** Where images go: Auto, one chip per class, and a chip to start a class. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TargetChips(state: CaptureState, onAction: (CaptureAction) -> Unit, onAddClass: () -> Unit) {
@@ -534,11 +523,7 @@ private fun ClassChip(imageClass: ClassUi, selected: Boolean, onClick: () -> Uni
     )
 }
 
-/**
- * What's been captured since the screen opened, newest first, each marked with the class it went to (or "?"
- * for unknown). Tapping an unknown one opens the unknowns. Keeps its height while empty, so the shutter
- * doesn't move under the user's finger when the first image arrives.
- */
+/** Keeps its height while empty so the shutter doesn't jump when the first image arrives. */
 @Composable
 private fun RecentCaptures(state: CaptureState, onShowUnknowns: () -> Unit) {
     val listState = rememberLazyListState()
@@ -639,10 +624,7 @@ private fun SideButton(enabled: Boolean, onClick: () -> Unit, label: String, ico
     }
 }
 
-/**
- * Captures one image on a tap and keeps capturing while held; turns into a red stop square while recording.
- * [recording] is the press as the view model sees it, [held] whether it has lasted long enough to show.
- */
+/** [recording] is the press as the view model sees it, [held] whether it has lasted long enough to show. */
 @Composable
 private fun ShutterButton(
     recording: Boolean,
@@ -704,7 +686,6 @@ private fun ShutterButton(
     }
 }
 
-/** Fades the content out towards an edge that has more to scroll to. */
 private fun Modifier.fadingEdges(start: Boolean, end: Boolean): Modifier =
     if (!start && !end) this
     else graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
@@ -723,7 +704,6 @@ private fun Modifier.fadingEdges(start: Boolean, end: Boolean): Modifier =
 
 private val FADE_WIDTH = 32.dp
 
-/** How alike an image must be to a class to go to it; 0 turns unknowns off. */
 @Composable
 private fun StrictnessControl(strictness: Int, onChange: (Int) -> Unit) {
     Column {
@@ -744,10 +724,7 @@ private fun StrictnessControl(strictness: Int, onChange: (Int) -> Unit) {
     }
 }
 
-/**
- * Whether a shutter press has lasted long enough to show as recording. Every tap briefly records too (the
- * view model starts on press and stops on release), so showing it at once would flash the badge on each shot.
- */
+/** Every tap briefly records too (press starts, release stops), so showing it at once would flash on each shot. */
 @Composable
 private fun rememberHeld(recording: Boolean): Boolean {
     var held by remember { mutableStateOf(false) }

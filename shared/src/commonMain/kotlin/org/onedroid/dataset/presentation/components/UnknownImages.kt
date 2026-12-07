@@ -69,7 +69,6 @@ import org.onedroid.dataset.resources.unknown_remove
 import org.onedroid.dataset.resources.unknown_review
 import org.onedroid.dataset.resources.unknown_title
 
-/** A row inviting the user to sort the images auto-sort couldn't place, with a peek at a few of them. */
 @Composable
 fun UnknownImagesCard(unknowns: List<UnknownImage>, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
@@ -103,10 +102,6 @@ fun UnknownImagesCard(unknowns: List<UnknownImage>, onClick: () -> Unit, modifie
     }
 }
 
-/**
- * The images auto-sort couldn't place, with what to do with them: start a class with them, add them to a
- * class, or discard them. Closes itself once none are left.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UnknownImagesSheet(

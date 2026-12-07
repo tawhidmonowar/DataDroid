@@ -7,12 +7,8 @@ import kotlin.math.sqrt
 
 /**
  * The nearest-centroid matcher auto-sort used before centring, neighbours and near-duplicate grouping, kept
- * to measure the current [org.onedroid.dataset.domain.usecase.ClassMatcher] against.
- *
- * Sorts images into the classes they look like, from their embeddings, with no training. Each class is
- * summarised by the centroid of its images' normalised embeddings and a radius: the cosine distance within
- * which [COVERAGE] of its own images lie. An image goes to the nearest centroid, unless it lies outside that
- * class's radius (scaled by a margin set by strictness), when it's unknown.
+ * to measure the current [org.onedroid.dataset.domain.usecase.ClassMatcher] against. An image is unknown when
+ * it lies outside its nearest class's radius, scaled by a margin set by strictness.
  */
 class LegacyClassMatcher private constructor(
     private val classIds: List<Int>,
@@ -20,13 +16,9 @@ class LegacyClassMatcher private constructor(
     /** Per-class radius in cosine distance, before any margin. */
     private val radii: FloatArray,
 ) {
-    /** True when no class has images, so every image is unknown. */
     val isEmpty: Boolean get() = classIds.isEmpty()
 
-    /**
-     * The class [embedding] belongs to. [strictness] runs from 0 (never unknown: always the nearest class)
-     * through 100 (only images very like a class's own belong to it).
-     */
+    /** [strictness] 0 always picks the nearest class; 100 accepts only images very like a class's own. */
     fun match(embedding: FloatArray, strictness: Int): ClassMatch {
         if (classIds.isEmpty()) return ClassMatch(classId = null, closestClassId = null, similarity = 0f)
         val unit = embedding.unit()
@@ -48,22 +40,13 @@ class LegacyClassMatcher private constructor(
     }
 
     companion object {
-                /**
-         * Share of a class's own images its radius covers; the rest count as outliers. Well below 1, so a few
-         * misfiled images far from the rest can't stretch the radius over everything.
-         */
+        /** Well below 1, so a few misfiled images can't stretch the radius over everything. */
         const val COVERAGE = 0.8f
 
-        /**
-         * Smallest radius, in cosine distance. A class of near-identical images (one burst of camera frames)
-         * would otherwise reject the slightest change in angle or light.
-         */
+        /** Otherwise a class that is one burst of near-identical frames rejects the slightest change in angle or light. */
         const val MIN_RADIUS = 0.12f
 
-        /**
-         * Builds the matcher from each class's image embeddings, by class id. Classes without images are left
-         * out; classes with too few to measure their spread borrow the typical radius of the others.
-         */
+        /** Classes with too few images to measure their spread borrow the typical radius of the others. */
         fun fit(embeddingsByClass: Map<Int, List<FloatArray>>): LegacyClassMatcher {
             val classes = embeddingsByClass.filterValues { it.isNotEmpty() }
             val ids = classes.keys.toList()

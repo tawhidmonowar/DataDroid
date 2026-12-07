@@ -1,7 +1,7 @@
 """Exports DINOv2 ViT-S/14 as a DataDroid backbone: NHWC 224x224 RGB in [0, 1] -> 384-d embedding.
 
-The embedding is the layer-normed CLS token. ImageNet mean/std normalisation is part of the graph, so the app
-feeds the model exactly what it feeds the MobileNet embedders.
+The embedding is the layer-normed CLS token. ImageNet normalisation is in the graph, so the app feeds it the
+same input as the MobileNet embedders.
 
 Usage: python export_dinov2.py <out.tflite> [fp32|fp16|int8w]
   fp32   ~87 MB
@@ -28,8 +28,7 @@ precision = sys.argv[2] if len(sys.argv) > 2 else "fp32"
 
 model = Dinov2Model.from_pretrained(WEIGHTS, revision=REVISION, attn_implementation="eager").eval()
 
-# The pretrained position embeddings are for 518 px and are resized (bicubic) on every forward pass.
-# Resize once for 224 px and freeze the result, so the exported graph holds a constant instead.
+# Position embeddings are for 518 px and get resized every forward pass; resize once for 224 px so the graph holds a constant.
 embeddings = model.embeddings
 with torch.no_grad():
     tokens = 1 + (SIZE // model.config.patch_size) ** 2

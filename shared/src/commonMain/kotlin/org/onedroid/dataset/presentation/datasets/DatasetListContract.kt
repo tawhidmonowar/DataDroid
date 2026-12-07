@@ -11,9 +11,8 @@ import org.onedroid.dataset.presentation.components.TransferUi
 data class DatasetListState(
     val loading: Boolean = true,
     val datasets: List<DatasetItemUi> = emptyList(),
-    /** An import or export in progress; only one runs at a time. */
+    /** Only one import or export runs at a time. */
     val transfer: TransferUi? = null,
-    /** A zip waiting for the user to choose how its folders become classes. */
     val importPreview: ImportPreviewUi? = null,
 )
 
@@ -23,7 +22,7 @@ data class DatasetItemUi(
     val classCount: Int,
     val imageCount: Int,
     val coverImageId: Long?,
-    /** Share of the dataset's image conversion done, or null when none is running; 0 until counted. */
+    /** Null when no conversion runs; 0 until counted. */
     val conversion: Float? = null,
 )
 

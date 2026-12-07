@@ -1,8 +1,7 @@
 package org.onedroid.dataset.data.image
 
-/** Identifies image formats by their leading bytes, so a file's extension can't mislabel it. */
+/** Sniffs leading bytes so a file's extension can't mislabel it. */
 object ImageFormat {
-    /** The file extension for [bytes]' format, or null if it isn't a known image format. */
     fun extensionOf(bytes: ByteArray): String? = when {
         bytes.startsWith(0xFF, 0xD8, 0xFF) -> "jpg"
         bytes.startsWith(0x89, 'P'.code, 'N'.code, 'G'.code) -> "png"

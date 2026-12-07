@@ -8,7 +8,7 @@ import kotlin.concurrent.Volatile
 import org.onedroid.dataset.core.platform.image.RgbImage
 import org.onedroid.dataset.domain.model.EmbeddingModel
 
-/** Frozen pretrained feature extractor. Implementations are not required to be thread-safe. */
+/** Implementations are not required to be thread-safe. */
 interface Backbone : AutoCloseable {
     fun embed(input: FloatArray): FloatArray
 }
@@ -17,10 +17,7 @@ fun interface BackboneLoader {
     suspend fun load(modelBytes: ByteArray): Backbone
 }
 
-/**
- * A bundled image embedder: NHWC [inputSize] x [inputSize] RGB in [0, 1] -> [embeddingSize] floats. Any other
- * input normalisation is built into the model. [cacheFile] names the per-dataset file its embeddings are kept in.
- */
+/** NHWC RGB in [0, 1]; any other input normalisation is built into the model. */
 data class BackboneSpec(val modelPath: String, val inputSize: Int, val embeddingSize: Int, val cacheFile: String)
 
 val EmbeddingModel.spec: BackboneSpec
@@ -33,7 +30,7 @@ val EmbeddingModel.spec: BackboneSpec
         EmbeddingModel.DINOV2_SMALL -> BackboneSpec("files/dinov2_small.tflite", 224, 384, "embeddings-dinov2_small.bin")
     }
 
-/** Single source of truth for backbone input normalization on every platform. */
+/** Shared by every platform so input normalisation can't drift between them. */
 fun RgbImage.toInputTensor(): FloatArray {
     val tensor = FloatArray(width * height * 3)
     for (i in pixels.indices) {
@@ -45,7 +42,6 @@ fun RgbImage.toInputTensor(): FloatArray {
     return tensor
 }
 
-/** Embeds images with [model]'s [backbone]. */
 class FeatureExtractor(private val backbone: Backbone, val model: EmbeddingModel) : AutoCloseable {
     private val inputSize = model.spec.inputSize
 
@@ -74,8 +70,7 @@ class FeatureExtractor(private val backbone: Backbone, val model: EmbeddingModel
     }
 
     /**
-     * Frees the backbone now if no [embed] is running, otherwise as soon as the running one finishes.
-     * Cancelling a coroutine doesn't stop native inference already in progress, so closing
+     * Deferred until a running [embed] finishes: cancelling doesn't stop native inference, so closing
      * unconditionally could free the interpreter mid-run.
      */
     override fun close() {

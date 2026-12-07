@@ -109,7 +109,6 @@ import org.onedroid.dataset.resources.dataset_rename
 import org.onedroid.dataset.resources.export_title
 import org.onedroid.dataset.resources.images_count
 
-/** Which picker result is for: a class, or the whole dataset. */
 private sealed interface PickTarget {
     data class Class(val classId: Int) : PickTarget
     data object Dataset : PickTarget
@@ -203,10 +202,6 @@ fun DatasetDetailRoot(
     )
 }
 
-/**
- * A dataset at a glance: how ready each class is, its newest images, and the two things to do next, capture
- * more or export, always in reach at the bottom.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatasetDetailScreen(
@@ -240,7 +235,6 @@ fun DatasetDetailScreen(
     }
 
     BoxWithConstraints {
-        // Wide windows show balance and export in a side column; phones keep them in sheets.
         val wide = maxWidth >= WIDE_LAYOUT_WIDTH
         Scaffold(
             topBar = {
@@ -468,13 +462,9 @@ fun DatasetDetailScreen(
     }
 }
 
-/** The image the viewer opened on, and the class it pages through. */
 private data class ViewerTarget(val classId: Int, val imageId: Long)
 
-/**
- * Lazy, so only the class cards on screen are composed; datasets with many classes would otherwise lay
- * out every card and its thumbnail strip on each frame.
- */
+/** Lazy so only on-screen class cards compose, not every card and its thumbnail strip each frame. */
 @Composable
 private fun DatasetContent(
     state: DatasetDetailState,
@@ -544,7 +534,6 @@ private fun DatasetContent(
     }
 
     if (wide) {
-        // Classes on the left; balance and export always visible beside them.
         Row(Modifier.fillMaxSize().imePadding()) {
             LazyColumn(Modifier.weight(1.3f).fillMaxHeight(), state = listState, contentPadding = listPadding, verticalArrangement = spacing) {
                 items()
@@ -561,7 +550,6 @@ private fun DatasetContent(
             }
         }
     } else {
-        // Balance lives in a sheet, so the summary stays in reach however many classes there are.
         Column(Modifier.fillMaxSize().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             BalanceSummaryStrip(state.balance, onClick = onShowBalance)
             LazyColumn(Modifier.widthIn(max = 672.dp).fillMaxWidth().weight(1f), state = listState, contentPadding = listPadding, verticalArrangement = spacing) {
@@ -571,7 +559,6 @@ private fun DatasetContent(
     }
 }
 
-/** The screen's two main actions, side by side above the navigation bar. */
 @Composable
 private fun ActionBar(canExport: Boolean, canCapture: Boolean, onExport: () -> Unit, onCapture: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
@@ -594,7 +581,6 @@ private fun ActionBar(canExport: Boolean, canCapture: Boolean, onExport: () -> U
     }
 }
 
-/** Heads the class list, so adding a class is in reach without scrolling past every class. */
 @Composable
 private fun AddClassCard(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(

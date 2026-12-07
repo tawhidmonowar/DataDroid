@@ -38,10 +38,6 @@ fun NameError.toUiText(): UiText = when (this) {
     NameError.DUPLICATE -> UiText.Resource(Res.string.error_name_duplicate)
 }
 
-/**
- * Asks for a name, starting with [initial] selected so typing replaces it. Names already in [taken]
- * (other than [initial]) are rejected, as are blank or overlong ones.
- */
 @Composable
 fun NameDialog(
     title: String,

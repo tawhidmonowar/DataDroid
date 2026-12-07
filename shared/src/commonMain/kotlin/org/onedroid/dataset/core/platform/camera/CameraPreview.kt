@@ -16,8 +16,7 @@ import androidx.compose.ui.unit.dp
 enum class CameraFacing { Front, Back }
 
 /**
- * Live camera viewfinder. While [onCapture] is non-null it receives JPEG frames, center-cropped to a
- * [CAPTURE_SIZE] square to match the square viewfinder, at most every [CAPTURE_INTERVAL_MS], on a
+ * While [onCapture] is non-null it receives square JPEG frames at most every [CAPTURE_INTERVAL_MS], on a
  * background thread. Handles its own permission and "no camera" states.
  */
 @Composable

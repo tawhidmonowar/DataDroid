@@ -1,22 +1,18 @@
 package org.onedroid.dataset.domain.usecase
 
-/** An image's embedding, its class, and its [group] of near-duplicates (images from one burst share a group). */
+/** Images from one burst share a [group]. */
 class LabeledEmbedding(val classId: Int, val embedding: FloatArray, val group: Int)
 
 /**
- * How well a matcher sorts a dataset's own images. [accuracy] counts images whose closest class is their own;
- * [acceptedCorrectly] those also within the class's radius at the strictness evaluated (so not left unknown),
- * and [falseUnknown] those left unknown.
+ * [accuracy] counts images whose closest class is their own; [acceptedCorrectly] those also within its radius
+ * at the strictness evaluated.
  */
 data class Evaluation(val evaluated: Int, val accuracy: Float, val acceptedCorrectly: Float, val falseUnknown: Float)
 
-/**
- * Leave-one-out evaluation: each image is held out, the matcher refitted on the rest, and the image sorted.
- * The held-out image's near-duplicates are left out too, since they'd make any matcher look perfect.
- */
+/** The held-out image's near-duplicates are left out too, since they'd make any matcher look perfect. */
 object LeaveOneOut {
 
-    /** Groups each class's images into near-duplicates, for datasets whose bursts aren't known. */
+    /** For datasets whose bursts aren't known. */
     fun label(embeddingsByClass: Map<Int, List<FloatArray>>): List<LabeledEmbedding> {
         var nextGroup = 0
         return embeddingsByClass.flatMap { (classId, embeddings) ->
@@ -27,10 +23,7 @@ object LeaveOneOut {
         }
     }
 
-    /**
-     * Evaluates [fit] on [samples] at [strictness]. [heldOut] picks which samples are held out (all by default),
-     * as refitting for each costs time on big datasets.
-     */
+    /** [heldOut] limits which samples are held out, as refitting for each is slow on big datasets. */
     fun evaluate(
         samples: List<LabeledEmbedding>,
         strictness: Int = ClassMatcher.DEFAULT_STRICTNESS,

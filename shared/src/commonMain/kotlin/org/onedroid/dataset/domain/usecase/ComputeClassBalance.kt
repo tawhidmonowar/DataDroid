@@ -5,10 +5,6 @@ import org.onedroid.dataset.domain.model.ClassBalance
 import org.onedroid.dataset.domain.model.ClassShare
 import org.onedroid.dataset.domain.model.DatasetClass
 
-/**
- * Summarises how [classes] are balanced. A class counts as small below [recommendedPerClass] images,
- * and the dataset as imbalanced once its largest class is [maxImbalanceRatio] times its smallest.
- */
 fun computeClassBalance(
     classes: List<DatasetClass>,
     recommendedPerClass: Int = RECOMMENDED_IMAGES_PER_CLASS,

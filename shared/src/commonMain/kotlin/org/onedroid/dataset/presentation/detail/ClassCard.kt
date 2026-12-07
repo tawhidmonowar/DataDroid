@@ -76,12 +76,6 @@ import org.onedroid.dataset.resources.images_count
 import org.onedroid.dataset.resources.source_upload
 import org.onedroid.dataset.resources.view_image
 
-/**
- * A class: its name, how close it is to the recommended number of images, its newest images, and ways to
- * add more. Tapping the card anywhere else opens all its images, as "See all" does. Capture sits in the
- * header and the rest in the menu; an empty class shows full buttons instead, since adding images is the
- * only thing to do with it.
- */
 @Composable
 fun ClassCard(
     datasetId: String,
@@ -127,7 +121,6 @@ fun ClassCard(
     }
 }
 
-/** How far the class is towards the recommended number of images. */
 @Composable
 private fun Progress(count: Int, color: Color) {
     val ready = count >= RECOMMENDED_IMAGES_PER_CLASS
@@ -278,7 +271,6 @@ private fun ClassNameField(initial: String, onDone: (String) -> Unit, modifier: 
 
 private const val THUMBNAIL_SIZE = 64
 
-/** The newest images first, so fresh captures are in view, ending in a tile that opens them all. */
 @Composable
 private fun ImageStrip(datasetId: String, imageIds: List<Long>, onClick: (Long) -> Unit, onViewAll: () -> Unit) {
     val listState = rememberLazyListState()
@@ -318,5 +310,4 @@ private fun ImageStrip(datasetId: String, imageIds: List<Long>, onClick: (Long) 
     }
 }
 
-/** Thumbnails shown before the "see all" tile; the gallery has the rest. */
 private const val STRIP_LIMIT = 30

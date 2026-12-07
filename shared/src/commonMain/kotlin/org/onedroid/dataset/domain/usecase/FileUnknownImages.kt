@@ -12,19 +12,14 @@ import org.onedroid.dataset.domain.repository.DatasetRepository
 import org.onedroid.dataset.domain.repository.ProgressListener
 import org.onedroid.dataset.domain.repository.UnknownImageRepository
 
-/** Where unknown images go: a class the dataset has, or a new one. */
 sealed interface UnknownDestination {
     data class ExistingClass(val classId: Int) : UnknownDestination
 
-    /** A class created for them; [name] is expected to be valid and free. */
+    /** [name] is expected to be valid and free. */
     data class NewClass(val name: String) : UnknownDestination
 }
 
-/**
- * Saves unknown images into a class and takes each off the unknowns once it's saved. If saving stops
- * partway (cancelled or failed), the ones already saved still leave the unknowns and the rest stay, and an
- * image that couldn't be saved stays too, so none is saved twice or lost.
- */
+/** If saving stops partway, only the images already saved leave the unknowns, so none is saved twice or lost. */
 class FileUnknownImages(
     private val repository: DatasetRepository,
     private val unknownImages: UnknownImageRepository,

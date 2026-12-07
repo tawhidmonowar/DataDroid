@@ -13,7 +13,6 @@ import kotlin.test.assertTrue
 class ClassMatcherTest {
     private val random = Random(42)
 
-    /** A random direction in a 64-dimensional embedding space. */
     private fun direction() = FloatArray(DIMENSIONS) { random.nextFloat() * 2 - 1 }
 
     /** An image of the thing [look] points at: the direction plus noise, so photos of it differ. */
@@ -41,7 +40,6 @@ class ClassMatcherTest {
     fun imagesUnlikeEveryClassAreUnknown() {
         val match = matcher.match(photo(direction()), ClassMatcher.DEFAULT_STRICTNESS)
         assertTrue(match.isUnknown)
-        // Still reports where it came closest.
         assertTrue(match.closestClassId == 1 || match.closestClassId == 2)
     }
 
@@ -72,7 +70,6 @@ class ClassMatcherTest {
                 if (match.similarity < required - 1e-4f) assertTrue(match.isUnknown)
             }
         }
-        // With strictness off there's no bar.
         assertNull(matcher.match(photo(cat), strictness = 0).required)
     }
 
@@ -162,7 +159,6 @@ class ClassMatcherTest {
         val moved = classes.getValue(2).removeAt(3)
         classes.getValue(3) += moved
         assertSameAsFreshFit()
-        // Classes come and go.
         classes[4] = mutableListOf(photo(direction()))
         classes.remove(3)
         assertSameAsFreshFit()

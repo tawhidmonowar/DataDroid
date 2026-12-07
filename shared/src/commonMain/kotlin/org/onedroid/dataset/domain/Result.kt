@@ -1,6 +1,5 @@
 package org.onedroid.dataset.domain
 
-/** Marker for typed failures carried by [Result]. */
 interface Error
 
 sealed interface Result<out D, out E : Error> {

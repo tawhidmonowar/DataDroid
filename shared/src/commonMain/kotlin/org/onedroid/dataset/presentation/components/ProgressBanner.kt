@@ -18,7 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.onedroid.dataset.resources.Res
 import org.onedroid.dataset.resources.action_cancel
 
-/** A long-running task: [fraction] null shows an indeterminate bar. */
+/** Null [fraction] shows an indeterminate bar. */
 @Composable
 fun ProgressBanner(text: String, fraction: Float?, onCancel: (() -> Unit)?, modifier: Modifier = Modifier) {
     ElevatedCard(modifier.fillMaxWidth()) {

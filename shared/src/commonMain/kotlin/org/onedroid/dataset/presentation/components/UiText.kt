@@ -8,7 +8,6 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** A user-facing string that is either already formatted or still a resource to resolve. */
 sealed interface UiText {
     data class DynamicString(val value: String) : UiText
 

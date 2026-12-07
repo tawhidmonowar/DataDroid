@@ -1,9 +1,5 @@
-// DataDroid site: theme toggle, screenshot placeholders, scroll reveal, footer year.
-
 (function () {
   const root = document.documentElement;
-
-  // ---------- Theme toggle ----------
 
   const toggle = document.querySelector(".theme-toggle");
   const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -33,8 +29,7 @@
     systemDark.addEventListener("change", updateToggle);
   }
 
-  // ---------- Screenshots ----------
-  // Each .screen shows a placeholder until its screenshot loads. Missing files keep the placeholder.
+  // Each .screen keeps its placeholder until its screenshot loads, or for good if the file is missing.
 
   document.querySelectorAll(".screen > img").forEach(function (img) {
     const screen = img.parentElement;
@@ -51,8 +46,6 @@
       img.addEventListener("error", hide, { once: true });
     }
   });
-
-  // ---------- Reveal on scroll ----------
 
   const reveals = document.querySelectorAll(".reveal");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,8 +70,6 @@
       observer.observe(el);
     });
   }
-
-  // ---------- Footer year ----------
 
   document.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = String(new Date().getFullYear());

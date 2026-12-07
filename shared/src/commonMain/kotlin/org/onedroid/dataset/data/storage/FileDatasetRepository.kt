@@ -49,9 +49,8 @@ import kotlin.random.Random
 import kotlin.time.Clock
 
 /**
- * Datasets stored as folders of image files plus a JSON record (see [DatasetFiles]). All records are
- * kept in memory once loaded, so observers never wait on disk; writes go through one lock and update the
- * file before the in-memory copy.
+ * All records are kept in memory once loaded, so observers never wait on disk; writes go through one lock
+ * and update the file before the in-memory copy.
  */
 class FileDatasetRepository(
     private val paths: StoragePaths,
@@ -59,18 +58,15 @@ class FileDatasetRepository(
     private val fileSystem: FileSystem = SystemFileSystem,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val clock: () -> Long = { Clock.System.now().toEpochMilliseconds() },
-    /** The image settings new datasets start with. */
     private val defaultImageSettings: suspend () -> ImageSettings = { ImageSettings() },
 ) : DatasetRepository {
     private val files = DatasetFiles(paths.datasetsRoot, fileSystem)
     private val exporter = DatasetExporter(fileSystem)
     private val mutex = Mutex()
 
-    /** Null until first loaded from disk. */
     private val records = MutableStateFlow<Map<String, DatasetRecord>?>(null)
 
-    // Once records are in memory, observers get them straight away rather than after a hop to the IO
-    // dispatcher, so a screen opening has its content for its first frame instead of a loading state.
+    // Emitting without a hop to the IO dispatcher lets a screen have its content on its first frame.
     override fun observeDatasets(): Flow<List<DatasetSummary>> = flow {
         if (records.value == null) locked { }
         emitAll(
@@ -269,10 +265,8 @@ class FileDatasetRepository(
     }
 
     /**
-     * Converts outdated images a few at a time off the lock, then swaps each into the record on its own.
-     * A new file under a different extension sits beside the old one until the record pointing to it is
-     * saved; only then is the old file deleted, so an interruption never leaves the record pointing at a
-     * missing file. Leftovers are removed by [DatasetFiles.deleteUnreferencedFiles] on the next load.
+     * The old file is deleted only after the record pointing to the new one is saved, so an interruption never
+     * leaves the record pointing at a missing file. Leftovers go in [DatasetFiles.deleteUnreferencedFiles].
      */
     override suspend fun convertImages(datasetId: String, onProgress: ProgressListener): Result<ImportResult, DataError.Local> = catching {
         val (snapshot, pending) = locked { current(datasetId).let { it to it.outdatedImages } }
@@ -336,10 +330,7 @@ class FileDatasetRepository(
         ImportResult(converted, skipped)
     }
 
-    /**
-     * Adds images in order. Decoding runs a few at a time off the lock; each image is then committed on
-     * its own, writing the record every [SAVE_EVERY] images and once more at the end (even if cancelled).
-     */
+    /** The record is written every [SAVE_EVERY] images and once more at the end, even if cancelled. */
     private suspend fun addAll(
         datasetId: String,
         items: List<Pair<Int, ImageSource>>,
@@ -387,7 +378,6 @@ class FileDatasetRepository(
 
     private class PreparedImage(val bytes: ByteArray, val extension: String, val thumbnail: ByteArray)
 
-    /** Reads, validates and converts an image, or returns null if it can't be read or decoded. */
     private suspend fun prepare(source: ImageSource, settings: ImageSettings): PreparedImage? {
         val bytes = try {
             source.read()
@@ -399,7 +389,6 @@ class FileDatasetRepository(
         return process(bytes, settings)
     }
 
-    /** [bytes] stored as [settings] say, with a thumbnail; null if they aren't a decodable image. */
     private suspend fun process(bytes: ByteArray, settings: ImageSettings): PreparedImage? {
         if (bytes.size > ArchiveImporter.MAX_IMAGE_SIZE) return null
         val extension = ImageFormat.extensionOf(bytes) ?: return null
@@ -424,7 +413,7 @@ class FileDatasetRepository(
     private fun parallelism(settings: ImageSettings) =
         if (!settings.isPassthrough && settings.resize == ResizeMode.ORIGINAL) 1 else DECODE_PARALLELISM
 
-    /** Ids of the classes named [names] (ignoring case), creating the missing ones. Call while locked. */
+    /** Names match ignoring case. Call while locked. */
     private fun ensureClasses(datasetId: String, names: Collection<String>): Map<String, Int> {
         var record = current(datasetId)
         val ids = names.associateWith { name ->
@@ -466,7 +455,7 @@ class FileDatasetRepository(
     private fun DatasetRecord.replaceImage(image: ImageRecord): DatasetRecord =
         copy(classes = classes.map { c -> c.copy(images = c.images.map { if (it.id == image.id) image else it }) })
 
-    /** Saves [record] (unless [persist] is false) and publishes it. Call while locked. */
+    /** Call while locked. */
     private fun commit(id: String, record: DatasetRecord, persist: Boolean = true) {
         val stamped = record.copy(updatedAt = clock())
         if (persist) files.writeRecord(id, stamped)
@@ -477,10 +466,7 @@ class FileDatasetRepository(
         if (records.value == null) locked { }
     }
 
-    /**
-     * Queues on the lock before hopping to [ioDispatcher], so calls run in the order they were made, and
-     * loads every record on first use.
-     */
+    /** Queues on the lock before hopping to [ioDispatcher], so calls run in the order they were made. */
     private suspend fun <T> locked(block: suspend () -> T): T = mutex.withLock {
         withContext(ioDispatcher) {
             if (records.value == null) records.value = loadAll()
@@ -488,7 +474,7 @@ class FileDatasetRepository(
         }
     }
 
-    /** Every readable record; datasets whose record is missing or corrupt are left out. */
+    /** Datasets whose record is missing or corrupt are left out. */
     private fun loadAll(): Map<String, DatasetRecord> = files.datasetIds().mapNotNull { id ->
         runCatching { files.readRecord(id) }.getOrNull()?.let { record ->
             runCatching { files.deleteUnreferencedFiles(id, record) }
@@ -504,7 +490,6 @@ class FileDatasetRepository(
         return id
     }
 
-    /** Runs [block], turning expected storage failures into [DataError.Local]. */
     private suspend fun <T> catching(block: suspend () -> T): Result<T, DataError.Local> = try {
         Result.Success(block())
     } catch (e: CancellationException) {

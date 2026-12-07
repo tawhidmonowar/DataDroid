@@ -90,10 +90,6 @@ private sealed interface FullImage {
     class Loaded(val bitmap: ImageBitmap) : FullImage
 }
 
-/**
- * A class's images full screen, newest first, starting at [initialImageId]. Swipe between them, pinch or
- * double-tap to zoom, and move or delete the one showing. Closes once the class has no images left.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImageViewer(
@@ -161,7 +157,6 @@ fun ImageViewer(
     }
 }
 
-/** One full image fitted to the page; pinch or double-tap to zoom, and drag around while zoomed. */
 @Composable
 private fun ZoomableImage(datasetId: String, imageId: Long) {
     val loader = LocalImageLoader.current
@@ -239,10 +234,6 @@ private fun MoveToButton(classes: List<ClassUi>, enabled: Boolean, onMove: (Int)
     }
 }
 
-/**
- * Every image of a class in a grid. Tapping opens an image; a long press starts selecting, after which
- * taps toggle images and the selection can be moved or deleted together (with undo).
- */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ClassGalleryDialog(

@@ -72,10 +72,6 @@ import org.onedroid.dataset.domain.usecase.RECOMMENDED_IMAGES_PER_CLASS
 import org.onedroid.dataset.resources.balance_classes_ready
 import kotlin.math.roundToInt
 
-/**
- * One line, pinned above the class list on phones: image and class counts and whether the balance needs
- * attention. Tapping it opens the full [ClassBalanceContent].
- */
 @Composable
 fun BalanceSummaryStrip(balance: ClassBalance, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(onClick = onClick, color = MaterialTheme.colorScheme.surface, modifier = modifier.fillMaxWidth()) {
@@ -108,7 +104,6 @@ fun BalanceSummaryStrip(balance: ClassBalance, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/** Images per class as bars, headline numbers, and anything worth fixing before training. */
 @Composable
 fun ClassBalanceCard(balance: ClassBalance, modifier: Modifier = Modifier, onClassClick: ((Int) -> Unit)? = null) {
     ElevatedCard(modifier.fillMaxWidth()) {
@@ -118,7 +113,6 @@ fun ClassBalanceCard(balance: ClassBalance, modifier: Modifier = Modifier, onCla
     }
 }
 
-/** The body of [ClassBalanceCard]; with [onClassClick], tapping a class's bar reports its id. */
 @Composable
 fun ClassBalanceContent(balance: ClassBalance, modifier: Modifier = Modifier, onClassClick: ((Int) -> Unit)? = null) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -203,7 +197,6 @@ private fun BalanceBar(name: String, count: Int, share: Float, fill: Float, colo
     }
 }
 
-/** What the export will contain, and the button that writes and shares it. */
 @Composable
 fun ExportCard(
     datasetName: String,
@@ -220,7 +213,7 @@ fun ExportCard(
     }
 }
 
-/** The body of [ExportCard]; [unknownCount] images auto-sort couldn't place go in a folder of their own. */
+/** [unknownCount] images go in a folder of their own. */
 @Composable
 fun ExportContent(
     datasetName: String,
@@ -274,7 +267,6 @@ fun ExportContent(
     }
 }
 
-/** A bottom sheet holding one of the insight panels, under [title]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InsightSheet(icon: ImageVector, title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {

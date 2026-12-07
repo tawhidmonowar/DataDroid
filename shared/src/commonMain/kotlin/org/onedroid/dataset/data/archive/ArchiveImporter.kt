@@ -11,17 +11,11 @@ import org.onedroid.dataset.domain.model.LabeledImage
 import org.onedroid.dataset.domain.usecase.ExportNaming
 import org.onedroid.dataset.domain.usecase.ImageFolders
 
-/** Reads a zip of class folders, such as one [DatasetExporter] wrote or a desktop tool zipped. */
 internal object ArchiveImporter {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /**
-     * Lists [source]'s usable images with their folders; each is decoded from the zip only when read. The
-     * name comes from `metadata.json`, else the folder wrapping everything. Images in the unknown folder that
-     * `metadata.json` names are listed apart, as they belong to no class. Throws [IllegalArgumentException]
-     * if it isn't a readable zip, or [ZipTooLargeException].
-     */
+    /** Images are decoded only when read. The name comes from `metadata.json`, else the wrapping folder. */
     fun read(source: ZipSource): ArchiveContents {
         val entries = ZipReader.entries(source, maxTotalSize = MAX_TOTAL_SIZE)
             .map { it.name.replace('\\', '/').trim('/') to it }

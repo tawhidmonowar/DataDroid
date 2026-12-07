@@ -43,11 +43,9 @@ import org.onedroid.dataset.core.platform.ml.spec
 import org.onedroid.dataset.domain.model.EmbeddingModel
 
 /**
- * Sorts images by comparing embeddings from the chosen [EmbeddingModel]. Each image's embedding is cached in
- * a file per model in its dataset's folder (appended as images are embedded, so it goes when the dataset
- * does) and kept in memory for the dataset and model sorted most recently. Images embedded just before
- * they're saved, as auto-sort does, are recognised by their bytes when they turn up in the dataset, so they
- * aren't embedded a second time.
+ * Embeddings are cached in a file per model inside the dataset's folder, so the cache goes when the dataset
+ * does. Images embedded just before they're saved (auto-sort) are recognised by their bytes later, so they
+ * aren't embedded twice.
  */
 class EmbeddingImageSorter(
     private val paths: StoragePaths,
@@ -56,28 +54,25 @@ class EmbeddingImageSorter(
     private val imageProcessor: ImageProcessor,
     private val fileSystem: FileSystem = SystemFileSystem,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    /** Decodes image bytes to a square of the given size; see [decodeSquare]. */
     private val decode: (bytes: ByteArray, size: Int) -> RgbImage = ::decodeSquare,
 ) : ImageSorter {
 
     private val mutex = Mutex()
 
-    /** Guarded by [mutex]: the cached dataset and model, its embeddings by image id, and records in its file. */
+    // Guarded by mutex.
     private var cachedDatasetId: String? = null
     private var cachedModel: EmbeddingModel? = null
     private var cache = HashMap<Long, FloatArray>()
     private var fileRecords = 0
 
-    /** Images that couldn't be read or decoded, so they aren't retried on every change. */
+    /** So unreadable images aren't retried on every change. */
     private val unreadable = HashSet<Long>()
 
-    /** Guarded by [mutex]: refits the cached dataset's matcher, reusing work from the last fit. */
     private var fitter = ClassMatcher.Fitter()
 
-    /** Serialises fits, which run off [mutex] as they take a while. */
+    /** Fits are slow, so they're serialised here rather than holding [mutex]. */
     private val fitMutex = Mutex()
 
-    /** Embeddings of images about to be saved, by their bytes and model, oldest first. Guarded by [recentMutex]. */
     private val recent = LinkedHashMap<RecentKey, FloatArray>()
     private val recentMutex = Mutex()
 
@@ -111,7 +106,7 @@ class EmbeddingImageSorter(
             compactIfStale(dataset.id, imageIds.toSet())
             dataset.classes.associate { c -> c.id to c.imageIds.mapNotNull { cache[it] } } to fitter
         }
-        // Fitting compares each class's images with each other, too slow for the caller's (often main) thread.
+        // Fitting is quadratic per class, too slow for the caller's (often main) thread.
         return withContext(Dispatchers.Default) { fitMutex.withLock { classFitter.fit(byClass) } }
     }
 
@@ -133,10 +128,7 @@ class EmbeddingImageSorter(
         decodingOrNull { imageProcessor.thumbnail(image, PREVIEW_SIZE) }
     }
 
-    /**
-     * Runs [block] with the chosen model's extractor, or with the next one if the model is changed meanwhile
-     * (which frees the extractor [block] had).
-     */
+    /** Retries with the new extractor if the model is switched mid-run, which frees the old one. */
     private suspend fun <T> withExtractor(block: suspend (FeatureExtractor) -> T): Result<T, DataError.Sorting> {
         repeat(MODEL_ATTEMPTS) {
             val extractor = backbone.await().getOrNull() ?: return Result.Error(DataError.Sorting.MODEL_UNAVAILABLE)
@@ -154,10 +146,7 @@ class EmbeddingImageSorter(
         return takeRecent(bytes, extractor.model) ?: embedBytes(extractor, bytes)
     }
 
-    /**
-     * The embedding [embed] kept for [bytes] with [model], if it kept one; each is handed out once, then lives
-     * in the cache.
-     */
+    /** Each recent embedding is handed out once, then lives in the cache. */
     private suspend fun takeRecent(bytes: ByteArray, model: EmbeddingModel): FloatArray? {
         if (recentMutex.withLock { recent.isEmpty() }) return null
         val key = RecentKey(withContext(Dispatchers.Default) { ContentKey.of(bytes) }, model)
@@ -171,7 +160,7 @@ class EmbeddingImageSorter(
         return extractor.embed(image)
     }
 
-    /** Adds freshly embedded images to the cache and appends them to the file. Call while locked. */
+    /** Call while locked. */
     private suspend fun remember(datasetId: String, model: EmbeddingModel, embedded: List<Pair<Long, FloatArray?>>) {
         if (cachedDatasetId != datasetId || cachedModel != model) return
         val fresh = embedded.mapNotNull { (id, embedding) ->
@@ -193,7 +182,7 @@ class EmbeddingImageSorter(
         }
     }
 
-    /** Rewrites the file without deleted images once they make up most of it. Call while locked. */
+    /** Rewrites the file once deleted images make up most of it. Call while locked. */
     private suspend fun compactIfStale(datasetId: String, imageIds: Set<Long>) {
         if (cachedDatasetId != datasetId) return
         cache.keys.retainAll(imageIds)
@@ -202,7 +191,7 @@ class EmbeddingImageSorter(
         persist { rewrite(datasetId) }
     }
 
-    /** Replaces the file with everything cached. Call while locked, from [persist]. */
+    /** Call while locked, from [persist]. */
     private fun rewrite(datasetId: String) {
         val buffer = Buffer()
         buffer.writeInt(MAGIC)
@@ -212,7 +201,7 @@ class EmbeddingImageSorter(
         fileRecords = cache.size
     }
 
-    /** Switches the in-memory cache to [datasetId]'s embeddings from [model], reading its file. Call while locked. */
+    /** Call while locked. */
     private suspend fun load(datasetId: String, model: EmbeddingModel) {
         if (cachedDatasetId == datasetId && cachedModel == model) return
         cachedDatasetId = datasetId
@@ -230,8 +219,8 @@ class EmbeddingImageSorter(
                     if (!source.request(HEADER_BYTES) || source.readInt() != MAGIC || source.readInt() != size) {
                         return@withContext
                     }
-                    // A record cut short by an interrupted write is dropped, and fileRecords stays 0 so the next
-                    // write replaces the file rather than appending after it.
+                    // A record cut short by an interrupted write is dropped; fileRecords stays 0 so the next
+                    // write replaces the file instead of appending after it.
                     var records = 0
                     while (source.request(8L + size * 4L)) {
                         val id = source.readLong()
@@ -249,8 +238,8 @@ class EmbeddingImageSorter(
     }
 
     /**
-     * Writes the cache file unless the dataset has been deleted (which would bring its folder back). The cache
-     * only saves time, so a failed write just leaves it to be rebuilt.
+     * Skipped once the dataset is deleted, as writing would bring its folder back. A failed write just leaves
+     * the cache to be rebuilt.
      */
     private suspend fun persist(write: () -> Unit) = withContext(ioDispatcher) {
         val datasetDir = cacheFile(cachedDatasetId ?: return@withContext).parent ?: return@withContext
@@ -263,7 +252,7 @@ class EmbeddingImageSorter(
         }
     }
 
-    /** The cached model's cache file for [datasetId]. Call while locked, after [load]. */
+    /** Call while locked, after [load]. */
     private fun cacheFile(datasetId: String) = Path(paths.datasetsRoot, datasetId, checkNotNull(cachedModel).spec.cacheFile)
 
     private fun embeddingSize() = checkNotNull(cachedModel).spec.embeddingSize
@@ -281,24 +270,20 @@ class EmbeddingImageSorter(
         null
     }
 
-    /**
-     * Identifies an image by its bytes: their size and two independent hashes, so a mix-up would need both to
-     * collide at once.
-     */
+    /** Size plus two independent hashes, so a mix-up would need both to collide at once. */
     private data class ContentKey(val size: Int, val crc: Int, val hash: Int) {
         companion object {
             fun of(bytes: ByteArray) = ContentKey(bytes.size, Crc32.of(bytes), bytes.contentHashCode())
         }
     }
 
-    /** An image's bytes and the model that embedded them: embeddings from different models don't mix. */
     private data class RecentKey(val content: ContentKey, val model: EmbeddingModel)
 
     private companion object {
-        /** Tries at an embedding job, each with the model chosen at the time; more than one only on a switch. */
+        /** More than one only when the model is switched mid-job. */
         const val MODEL_ATTEMPTS = 3
 
-        /** Embeddings kept for images about to be saved: enough for a long burst or a big pick, about 2 MB. */
+        /** Enough for a long burst or a big pick, about 2 MB. */
         const val RECENT_CAPACITY = 512
 
         /** "DDE1": DataDroid embeddings, format 1. */

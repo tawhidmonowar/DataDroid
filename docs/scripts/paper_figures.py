@@ -88,7 +88,6 @@ def marker(ax, x, y, color, shape="o", size=5.5, **kw):
     ax.plot(x, y, shape, color=color, markersize=size, markeredgecolor="white", markeredgewidth=0.9, **kw)
 
 
-# --------------------------------------------------------------------------------------------------------------------
 # Figure 1: system pipeline
 
 
@@ -155,7 +154,6 @@ def figure_pipeline():
     save(fig, "fig1_pipeline")
 
 
-# --------------------------------------------------------------------------------------------------------------------
 # Figure 2: schematic of the two failure modes the matcher addresses
 
 
@@ -232,7 +230,6 @@ def figure_schematic():
     save(fig, "fig2_schematic")
 
 
-# --------------------------------------------------------------------------------------------------------------------
 # Figure 3: similarity of burst frames versus distinct photos
 
 
@@ -262,7 +259,6 @@ def figure_similarity():
     save(fig, "fig3_similarity")
 
 
-# --------------------------------------------------------------------------------------------------------------------
 # Figure 4: paired accuracy differences with 95% confidence intervals
 
 
@@ -309,7 +305,6 @@ def figure_closed_set():
     save(fig, "fig4_closed_set")
 
 
-# --------------------------------------------------------------------------------------------------------------------
 # Figure 5: open-set operating points as strictness varies
 
 
@@ -339,7 +334,6 @@ def figure_open_set():
     save(fig, "fig5_open_set")
 
 
-# --------------------------------------------------------------------------------------------------------------------
 # Figure 6: ablation
 
 
@@ -382,7 +376,6 @@ def figure_ablation():
     save(fig, "fig6_ablation")
 
 
-# --------------------------------------------------------------------------------------------------------------------
 # Figure 7: cost
 
 

@@ -29,7 +29,7 @@ import org.onedroid.dataset.domain.model.EmbeddingModel
 import org.onedroid.dataset.domain.model.ImageSettings
 import org.onedroid.dataset.domain.repository.SettingsRepository
 
-/** `settings.json`: the app's preferences. */
+/** Stored as `settings.json`. */
 @Serializable
 internal data class SettingsRecord(
     val version: Int = 1,
@@ -37,10 +37,7 @@ internal data class SettingsRecord(
     val embeddingModel: EmbeddingModel = EmbeddingModel.DEFAULT,
 )
 
-/**
- * Preferences kept in one JSON [file]. A missing or unreadable file means the defaults, so a damaged file
- * never stops the app; the next save replaces it.
- */
+/** A missing or unreadable file means the defaults, so a damaged file never stops the app. */
 class FileSettingsRepository(
     private val file: Path,
     private val fileSystem: FileSystem = SystemFileSystem,
@@ -50,7 +47,6 @@ class FileSettingsRepository(
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
     private val mutex = Mutex()
 
-    /** Null until first loaded from disk. */
     private val record = MutableStateFlow<SettingsRecord?>(null)
 
     override fun observeImageSettings(): Flow<ImageSettings> = flow {

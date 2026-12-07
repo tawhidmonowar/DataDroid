@@ -1,15 +1,11 @@
 package org.onedroid.dataset.domain.usecase
 
-/** Names used inside an exported dataset zip, so the UI can preview exactly what the export will hold. */
+/** Shared with the UI so it can preview exactly what the export will hold. */
 object ExportNaming {
 
-    /** Suggested file name for a dataset's export. */
     fun fileName(datasetName: String): String = "${folderName(datasetName, fallback = "dataset")}.zip"
 
-    /**
-     * [name] made safe as a folder name on every desktop OS: spaces become underscores, and characters
-     * that are reserved or awkward in paths are dropped.
-     */
+    /** Safe on every desktop OS: spaces become underscores, reserved or awkward characters are dropped. */
     fun folderName(name: String, fallback: String): String {
         val safe = buildString {
             for (c in name.trim()) {
@@ -22,10 +18,9 @@ object ExportNaming {
         return safe.ifEmpty { fallback }
     }
 
-    /** The dataset's top-level folder in the zip. */
     fun rootFolder(datasetName: String): String = folderName(datasetName, fallback = "dataset")
 
-    /** Folder names for [classNames], suffixed where they'd clash once made safe (case-insensitively). */
+    /** Suffixed where they'd clash once made safe (case-insensitively). */
     fun classFolders(classNames: List<String>): List<String> {
         val used = mutableSetOf<String>()
         return classNames.mapIndexed { index, name ->
@@ -37,10 +32,7 @@ object ExportNaming {
         }
     }
 
-    /**
-     * The folder for unknown images, beside the dataset's [root] folder; renamed in the rare case the dataset
-     * folder itself is called that.
-     */
+    /** Renamed in the rare case the dataset folder itself is called that. */
     fun unknownFolder(root: String): String = if (root.equals(UNKNOWN_FOLDER, ignoreCase = true)) "${UNKNOWN_FOLDER}_images" else UNKNOWN_FOLDER
 
     const val METADATA_FILE = "metadata.json"

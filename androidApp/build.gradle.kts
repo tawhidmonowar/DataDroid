@@ -23,9 +23,8 @@ dependencies {
     debugImplementation(libs.compose.uiTooling)
 }
 
-// Release signing comes from keystore.properties (not committed) or DATADROID_* environment variables,
-// e.g. in a release pipeline. Without either, the release build is left unsigned, as on CI.
-// Read through providers so the configuration cache notices when they change.
+// Signing comes from keystore.properties (not committed) or DATADROID_* env vars; without either, release is unsigned.
+// Read through providers so the configuration cache notices changes.
 val keystoreProperties = Properties().apply {
     providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties")).asText.orNull
         ?.let { load(StringReader(it)) }

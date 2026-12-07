@@ -11,6 +11,6 @@ data class DatasetDetailRoute(val datasetId: String)
 @Serializable
 data object SettingsRoute
 
-/** The full-screen camera for a dataset, capturing into [classId], or with auto-sort when it's null. */
+/** Null [classId] means auto-sort. */
 @Serializable
 data class CaptureRoute(val datasetId: String, val classId: Int? = null)

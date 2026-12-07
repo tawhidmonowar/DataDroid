@@ -14,24 +14,19 @@ import org.onedroid.dataset.domain.usecase.ExportNaming
 import org.onedroid.dataset.domain.usecase.ExportNaming.METADATA_FILE
 
 /**
- * Writes a dataset as a zip of its main folder:
  * ```
  * Animal_Dataset/metadata.json
  * Animal_Dataset/cat/cat_0001.jpg
  * Animal_Dataset/dog/dog_0001.png
  * unknown/unknown_0001.jpg
  * ```
- * Empty classes are left out, since training tools reject class folders without images. Unknown images go
- * beside the dataset folder rather than in it, since training tools take every folder in it for a class.
+ * Empty classes are left out since training tools reject class folders without images; unknown images go
+ * beside the dataset folder since those tools take every folder in it for a class.
  */
 internal class DatasetExporter(private val fileSystem: FileSystem) {
     private val json = Json { prettyPrint = true }
 
-    /**
-     * Streams [record]'s images, read with [readImage], and [unknownImages] into [target]. Images whose file
-     * has gone missing, or unknown images that can't be read or aren't images, are skipped. The zip is written
-     * next to [target] and moved into place once complete.
-     */
+    /** Unreadable images are skipped. The zip is written next to [target] and moved into place once complete. */
     suspend fun export(
         record: DatasetRecord,
         target: Path,

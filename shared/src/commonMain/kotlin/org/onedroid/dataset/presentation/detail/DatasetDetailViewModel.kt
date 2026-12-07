@@ -74,9 +74,8 @@ class DatasetDetailViewModel(
     private val archive = PickedArchive()
 
     /**
-     * Images deleted while undo is offered: hidden straight away, but only deleted for good once the screen
-     * reports the offer has gone (by [DatasetDetailAction.OnCommitDelete]), or when the screen goes.
-     * [undoGroups] holds each delete's images, so undo and commit act only on deletes still on offer.
+     * Hidden at once; deleted for good on [DatasetDetailAction.OnCommitDelete] or when the screen goes.
+     * [undoGroups] keeps undo and commit to deletes still on offer.
      */
     private val pendingDeletes = MutableStateFlow<Set<Long>>(emptySet())
     private val undoGroups = HashSet<Set<Long>>()
@@ -229,11 +228,7 @@ class DatasetDetailViewModel(
         }
     }
 
-    /**
-     * Hides [imageIds] at once and offers undo. They're deleted for good when the screen reports the offer
-     * has gone, not on a timer here: the offer may wait behind other messages, or stay up longer for
-     * accessibility, and undo must work for as long as it's shown.
-     */
+    /** Not deleted on a timer: the undo offer may wait behind other messages or stay up longer for accessibility. */
     private fun deleteWithUndo(imageIds: Set<Long>) {
         if (imageIds.isEmpty() || !_state.value.canEdit) return
         undoGroups += imageIds
@@ -287,10 +282,7 @@ class DatasetDetailViewModel(
         }
     }
 
-    /**
-     * Imports class folders from [load]. Unambiguous layouts are imported straight away; for nested or
-     * split folders the user first chooses how folders become classes, and OnConfirmImport continues.
-     */
+    /** Nested or split folders wait for the user to choose how folders become classes (OnConfirmImport). */
     private fun importFolders(load: suspend () -> Result<ArchiveContents, DataError>) {
         runTransfer(TransferKind.IMPORT) {
             // A new pick replaces any preview still showing, and its archive.
@@ -378,6 +370,5 @@ class DatasetDetailViewModel(
     }
 }
 
-/** This dataset as it looks with [imageIds] gone. */
 private fun Dataset.withoutImages(imageIds: Set<Long>): Dataset =
     if (imageIds.isEmpty()) this else copy(classes = classes.map { c -> c.copy(imageIds = c.imageIds.filter { it !in imageIds }) })

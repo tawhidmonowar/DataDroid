@@ -45,7 +45,6 @@ private val DarkColors = darkColorScheme(
     tertiary = Color(0xFFFDD663),
 )
 
-/** Per-class accent colors, used for class dots and balance bars. */
 private val ClassColors = listOf(
     Color(0xFFE8710A),
     Color(0xFFE52592),
@@ -59,7 +58,7 @@ private val ClassColors = listOf(
 
 fun classColor(index: Int): Color = ClassColors[index % ClassColors.size]
 
-/** The camera screen is dark whatever the system theme, like a camera app, so the viewfinder stands out. */
+/** Always dark, like a camera app, so the viewfinder stands out. */
 @Composable
 fun CameraTheme(content: @Composable () -> Unit) {
     MaterialTheme(

@@ -169,7 +169,6 @@ class CaptureViewModelTest {
         val dataset = overview(id)
         dataset.awaitState { it.unknowns.size == 1 }
 
-        // Filing it moves it into the class and off the list.
         dataset.onAction(DatasetDetailAction.OnUnknownsToClass(red))
         val filed = dataset.awaitState { it.unknowns.isEmpty() && it.transfer == null }
         assertEquals(4, filed.classes.first { it.id == red }.imageIds.size)
@@ -198,7 +197,6 @@ class CaptureViewModelTest {
         val camera = capture(id, classId = red)
         camera.awaitState { !it.loading }
 
-        // Even an image that looks like no class goes where the user chose.
         camera.onAction(CaptureAction.OnStartRecording)
         camera.onAction(CaptureAction.OnCapture(fakeJpeg("green")))
         camera.awaitState { state -> state.classes.first { it.id == red }.imageIds.size == 4 }
@@ -262,7 +260,6 @@ class CaptureViewModelTest {
         assertIs<Result.Success<*>>(repository.readImage(id, image))
         dataset.onAction(DatasetDetailAction.OnCommitDelete(setOf(image)))
         repository.observeDataset(id).first { dataset -> image !in dataset!!.classes.first { it.id == red }.imageIds }
-        // Undo after the offer has gone does nothing.
         dataset.onAction(DatasetDetailAction.OnUndoDelete(setOf(image)))
         assertTrue(image !in dataset.state.value.classes.first { it.id == red }.imageIds)
     }

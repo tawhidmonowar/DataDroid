@@ -202,7 +202,6 @@ fun SettingsScreen(
     }
 }
 
-/** One row per [EmbeddingModel], with its size and trade-off. */
 @Composable
 private fun ModelPicker(
     selected: EmbeddingModel,
@@ -251,7 +250,6 @@ private fun EmbeddingModel.hint(): String = stringResource(
     }
 )
 
-/** Lets the user pick datasets to convert to the just-saved settings; none are picked to start with. */
 @Composable
 private fun ApplyToDatasetsDialog(
     choices: List<DatasetChoiceUi>,

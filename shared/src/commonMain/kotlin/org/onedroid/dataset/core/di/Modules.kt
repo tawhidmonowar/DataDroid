@@ -34,13 +34,12 @@ import org.onedroid.dataset.presentation.detail.DatasetDetailViewModel
 import org.onedroid.dataset.presentation.settings.SettingsViewModel
 import org.koin.core.module.dsl.viewModel
 
-/** Platform specifics: where files are stored, and the on-device image model (a `BackboneLoader`). */
 expect val platformModule: Module
 
 val dataModule = module {
     singleOf(::PlatformImageProcessor) bind ImageProcessor::class
     single<SettingsRepository> { FileSettingsRepository(file = get<StoragePaths>().settingsFile) }
-    // Lambda form: the repository's dispatcher, file system and clock keep their defaults.
+    // Lambda form so the repository's dispatcher, file system and clock keep their defaults.
     single<DatasetRepository> {
         val settings = get<SettingsRepository>()
         FileDatasetRepository(
@@ -54,9 +53,7 @@ val dataModule = module {
     singleOf(::FileUnknownImages)
     singleOf(::ExportDataset)
     singleOf(::KeepUnknownImages)
-    // For work that must finish after the screen that started it has gone.
     single { ApplicationScope() }
-    // Loaded on first use and kept for the app's lifetime; shared by every dataset.
     single {
         SharedBackbone(
             loader = getOrNull(),
@@ -77,7 +74,6 @@ val presentationModule = module {
     viewModel { (datasetId: String, classId: Int?) -> CaptureViewModel(datasetId, classId, get(), get(), get(), get(), get()) }
 }
 
-/** Starts Koin once per process; [config] adds platform setup such as the Android context. */
 fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)
@@ -85,5 +81,4 @@ fun initKoin(config: KoinAppDeclaration? = null) {
     }
 }
 
-/** A scope that lives as long as the app. */
 class ApplicationScope : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatchers.Default)

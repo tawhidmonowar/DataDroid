@@ -1,8 +1,4 @@
 package org.onedroid.dataset.data.archive
 
-/**
- * Decompresses [length] bytes of raw DEFLATE data (no zlib or gzip header) starting at [offset] in
- * [data], as stored in zip entries, which must expand to exactly [uncompressedSize] bytes. Throws
- * [IllegalArgumentException] for corrupt data.
- */
+/** Raw DEFLATE (no zlib or gzip header), as stored in zip entries. Throws [IllegalArgumentException] if corrupt. */
 internal expect fun inflateRaw(data: ByteArray, offset: Int, length: Int, uncompressedSize: Int): ByteArray

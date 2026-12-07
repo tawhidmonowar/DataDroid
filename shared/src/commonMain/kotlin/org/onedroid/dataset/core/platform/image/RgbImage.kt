@@ -3,20 +3,16 @@ package org.onedroid.dataset.core.platform.image
 import androidx.compose.ui.graphics.ImageBitmap
 import kotlin.math.min
 
-/** Decoded pixels, row-major ARGB with opaque alpha. */
+/** Row-major ARGB with opaque alpha. */
 class RgbImage(val width: Int, val height: Int, val pixels: IntArray) {
     init {
         require(pixels.size == width * height) { "pixel count ${pixels.size} doesn't match ${width}x$height" }
     }
 }
 
-/**
- * Decodes [bytes] (any format the platform supports), applying EXIF orientation, center-cropped to a
- * square and scaled to [size]. Throws [IllegalArgumentException] if the bytes aren't a supported image.
- */
+/** Applies EXIF orientation. Throws [IllegalArgumentException] if the bytes aren't a supported image. */
 expect fun decodeSquare(bytes: ByteArray, size: Int): RgbImage
 
-/** Like [decodeSquare] but keeps the aspect ratio, scaling down so neither side exceeds [maxSide]. */
 expect fun decodeFitted(bytes: ByteArray, maxSide: Int): RgbImage
 
 expect fun RgbImage.toImageBitmap(): ImageBitmap
@@ -28,19 +24,13 @@ expect fun RgbImage.encodePng(): ByteArray
 /** Lossy WebP; only call when [canEncodeWebp]. */
 expect fun RgbImage.encodeWebp(quality: Int): ByteArray
 
-/** Whether this platform can write WebP (iOS can read it but not write it). */
+/** iOS can read WebP but not write it. */
 expect val canEncodeWebp: Boolean
 
-/**
- * The stored width and height of [bytes] without decoding the pixels (before any EXIF rotation, so only
- * the shorter side is meaningful). Throws [IllegalArgumentException] if the bytes aren't a supported image.
- */
+/** Before any EXIF rotation, so only the shorter side is meaningful. */
 expect fun imageDimensions(bytes: ByteArray): Pair<Int, Int>
 
-/**
- * Center-crops a [width]x[height] frame to a square and box-filters it down to [targetSize].
- * [pixelAt] returns the source pixel as ARGB. [mirror] flips horizontally (front cameras).
- */
+/** Box-filters down to [targetSize]. [mirror] is for front cameras. */
 fun cropScaleToSquare(
     width: Int,
     height: Int,

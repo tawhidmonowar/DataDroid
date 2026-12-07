@@ -2,7 +2,6 @@ package org.onedroid.dataset.domain
 
 sealed interface DataError : Error {
 
-    /** Failures reading or writing the app's own storage. */
     enum class Local : DataError {
         NOT_FOUND,
         DISK_FULL,
@@ -10,7 +9,6 @@ sealed interface DataError : Error {
         UNKNOWN,
     }
 
-    /** Failures reading an archive someone picked, or writing an export. */
     enum class Archive : DataError {
         NOT_A_ZIP,
         TOO_LARGE,
@@ -19,9 +17,7 @@ sealed interface DataError : Error {
         UNKNOWN,
     }
 
-    /** Failures sorting images into classes automatically. */
     enum class Sorting : DataError {
-        /** The on-device image model couldn't be loaded. */
         MODEL_UNAVAILABLE,
     }
 }

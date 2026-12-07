@@ -20,15 +20,10 @@ import kotlin.concurrent.Volatile
 import org.onedroid.dataset.domain.model.EmbeddingModel
 import org.onedroid.dataset.resources.Res
 
-/**
- * Loads the chosen [model]'s backbone on first use and shares it between every open dataset. When [model]
- * changes, the next [await] loads the new one and frees the old one; anything still using the old one gets
- * a [BackboneClosedException] and should ask again.
- */
+/** When [model] changes, anything still using the old backbone gets [BackboneClosedException] and should retry. */
 class SharedBackbone(
     private val loader: BackboneLoader?,
     private val scope: CoroutineScope,
-    /** The model to use; read on each [await]. */
     val model: Flow<EmbeddingModel> = flowOf(EmbeddingModel.DEFAULT),
     private val readModel: suspend (EmbeddingModel) -> ByteArray = { Res.readBytes(it.spec.modelPath) },
 ) : AutoCloseable {
@@ -38,7 +33,7 @@ class SharedBackbone(
 
     private val lock = Mutex()
 
-    /** Guarded by [lock]: the model loaded or loading, and its extractor. */
+    /** Guarded by [lock]. */
     private var current: Loading? = null
 
     private class Loading(val model: EmbeddingModel, val extractor: Deferred<Result<FeatureExtractor>>)
@@ -77,7 +72,6 @@ class SharedBackbone(
         }
     }
 
-    /** Frees [loading]'s backbone, or stops it loading. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun release(loading: Loading) {
         val extractor = loading.extractor
@@ -92,5 +86,4 @@ class SharedBackbone(
     }
 }
 
-/** The backbone was freed, because another model was chosen or the app is closing. */
 class BackboneClosedException : IllegalStateException("Backbone is closed")

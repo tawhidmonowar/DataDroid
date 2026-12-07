@@ -10,7 +10,7 @@ enum class NameError : Error {
     DUPLICATE,
 }
 
-/** Checks a dataset or class name; [taken] are names already in use, compared ignoring case. */
+/** [taken] is compared ignoring case. */
 fun validateName(name: String, taken: Collection<String> = emptyList()): EmptyResult<NameError> {
     val trimmed = name.trim()
     return when {

@@ -9,7 +9,7 @@ import org.onedroid.dataset.resources.progress_importing
 import org.onedroid.dataset.resources.progress_preparing
 import org.onedroid.dataset.resources.progress_sorting
 
-/** An import, export, conversion or sort in progress; [total] is 0 while the amount of work isn't known yet. */
+/** [total] is 0 while the amount of work isn't known yet. */
 data class TransferUi(val kind: TransferKind, val done: Int = 0, val total: Int = 0) {
     val fraction: Float? get() = if (total == 0) null else done.toFloat() / total
 }

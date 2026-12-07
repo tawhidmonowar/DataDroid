@@ -5,10 +5,9 @@ import kotlinx.io.writeIntLe
 import kotlinx.io.writeShortLe
 
 /**
- * Minimal streaming ZIP writer: each entry is written to [sink] as soon as it's added, so only one file is
- * in memory at a time. Entries are stored uncompressed (images are already compressed). No ZIP64, so an
- * archive must stay under 4 GB and 65,535 entries; [ZipTooLargeException] is thrown past either limit.
- * Call [finish] to write the central directory; the sink is not closed.
+ * Streams each entry as it's added so only one file is in memory at a time. Entries are stored uncompressed
+ * since images are already compressed. No ZIP64, so archives must stay under 4 GB and 65,535 entries.
+ * [finish] doesn't close the sink.
  */
 class ZipWriter(private val sink: Sink) {
     private class Entry(val name: ByteArray, val crc: Int, val size: Int, val offset: Long)

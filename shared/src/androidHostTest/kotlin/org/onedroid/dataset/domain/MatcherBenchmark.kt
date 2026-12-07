@@ -96,9 +96,8 @@ class MatcherBenchmark {
     }
 
     /**
-     * Refit and match time as the dataset grows: each file's images are shuffled per class and cut to a range of
-     * sizes. Prints `cost,<matcher>,<images>,<median fit ms>,<mean match ms>` lines, and
-     * `refit,<images>,<median ms>` lines for the app's refit after one new image, which reuses earlier grouping.
+     * Prints `cost,<matcher>,<images>,<median fit ms>,<mean match ms>` lines, and `refit,<images>,<median ms>`
+     * lines for the app's refit after one new image, which reuses earlier grouping.
      */
     @Test
     fun measureCost() {
@@ -124,7 +123,6 @@ class MatcherBenchmark {
         }
     }
 
-    /** Sorted times of refitting after the largest class gains one image, as when the camera saves one. */
     private fun measureRefit(byClass: Map<Int, List<FloatArray>>): List<Double> {
         val growing = byClass.mapValues { it.value.toMutableList() }
         val images = growing.values.maxBy { it.size }

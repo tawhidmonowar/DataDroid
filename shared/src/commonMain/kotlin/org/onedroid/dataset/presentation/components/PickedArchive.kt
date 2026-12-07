@@ -3,10 +3,7 @@ package org.onedroid.dataset.presentation.components
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 
-/**
- * The local copy of a picked archive. Its images are read from it until the import ends (including while
- * an import preview waits for the user), and then it is deleted, as it can be gigabytes.
- */
+/** Deleted once the import ends (including while a preview waits), as it can be gigabytes. */
 internal class PickedArchive {
     private var path: String? = null
 

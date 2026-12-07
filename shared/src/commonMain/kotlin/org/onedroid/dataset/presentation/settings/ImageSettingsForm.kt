@@ -49,7 +49,6 @@ import org.onedroid.dataset.resources.settings_passthrough_note
 import org.onedroid.dataset.resources.size_px
 import kotlin.math.roundToInt
 
-/** Formats this device can write. */
 val availableFormats: List<OutputFormat> = OutputFormat.entries.filter { it != OutputFormat.WEBP || canEncodeWebp }
 
 private val QUALITY_PRESETS = listOf(
@@ -58,7 +57,6 @@ private val QUALITY_PRESETS = listOf(
     Res.string.compression_small to 70,
 )
 
-/** Size, format and compression controls; shared by the app settings screen and a dataset's settings sheet. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ImageSettingsForm(
@@ -154,7 +152,6 @@ fun ImageSettingsForm(
     }
 }
 
-/** A short description such as "Square 224 px · JPEG · quality 85", for confirmations. */
 @Composable
 fun ImageSettings.summary(): String = buildList {
     add(if (resize == ResizeMode.ORIGINAL) resize.label() else resize.label() + " " + stringResource(Res.string.size_px, size))

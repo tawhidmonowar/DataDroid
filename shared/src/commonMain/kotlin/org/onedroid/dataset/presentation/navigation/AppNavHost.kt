@@ -67,27 +67,18 @@ fun AppNavHost() {
     }
 }
 
-/**
- * Runs [navigate] only while this destination is settled on screen. An entry is resumed once its enter
- * transition has finished and until another navigation starts, so a second tap, or a tap on a screen that's
- * already leaving, can't stack a duplicate destination.
- */
+/** Resumed only once the enter transition ends, so a double tap or a tap on a leaving screen can't stack duplicates. */
 private inline fun NavBackStackEntry.ifResumed(navigate: () -> Unit) {
     if (lifecycle.currentState == Lifecycle.State.RESUMED) navigate()
 }
 
-/**
- * Leaves [entry], unless it is already leaving. Unlike forward navigation this doesn't wait for the entry to
- * settle: a screen may need to close itself (its dataset was deleted) while it's still animating in.
- */
+/** Doesn't wait to settle: a screen may need to close itself (its dataset was deleted) while still animating in. */
 private fun NavHostController.navigateUpFrom(entry: NavBackStackEntry) {
     if (currentBackStackEntry == entry) navigateUp()
 }
 
-// The platform's own screen transition (Android 14+): the new screen slides in a short way and fades in over
-// the old one, which stays opaque underneath. Going back is the reverse, so the leaving screen fades out on
-// top. Only the top screen is ever translucent, so nothing shows through, and a predictive back gesture
-// scrubs the same pop animation.
+// Mirrors Android 14's own transition. Only the top screen is ever translucent, so nothing shows through,
+// and a predictive back gesture scrubs the same pop animation.
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.enter(): EnterTransition =
     slideInHorizontally(tween(SLIDE_MS, easing = EmphasizedDecelerate)) { it / SLIDE_FRACTION } +

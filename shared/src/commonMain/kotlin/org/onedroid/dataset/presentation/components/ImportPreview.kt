@@ -43,11 +43,7 @@ import org.onedroid.dataset.resources.import_preview_body
 import org.onedroid.dataset.resources.import_preview_body_splits
 import org.onedroid.dataset.resources.import_preview_title
 
-/**
- * A folder or zip whose layout is ambiguous (nested folders, or train/val/test splits), waiting for the
- * user to choose how its folders become classes. [datasetName] is the suggested name of a new dataset, and
- * [unknownImages] are images a DataDroid export kept apart as unknown, to be added to the unknowns.
- */
+/** [unknownImages] are images a DataDroid export kept apart as unknown, to be added to the unknowns. */
 data class ImportPreviewUi(
     val layout: FolderLayout,
     val naming: ClassNaming = ClassNaming.TOP_FOLDER,

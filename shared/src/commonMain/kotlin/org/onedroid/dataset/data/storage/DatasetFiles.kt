@@ -6,14 +6,11 @@ import kotlinx.io.files.Path
 import kotlinx.io.readByteArray
 import kotlinx.serialization.json.Json
 
-/**
- * Blocking file access for datasets under [root]. Layout per dataset: `<id>/dataset.json`,
- * `<id>/images/<imageId>.<ext>` and `<id>/thumbs/<imageId>.jpg`. Not thread-safe; callers serialise writes.
- */
+/** Blocking and not thread-safe; callers serialise writes. */
 internal class DatasetFiles(private val root: Path, private val fileSystem: FileSystem) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Ids of every dataset folder, including ones whose record can't be read. */
+    /** Includes folders whose record can't be read. */
     fun datasetIds(): List<String> {
         if (!fileSystem.exists(root)) return emptyList()
         return fileSystem.list(root)
@@ -46,17 +43,14 @@ internal class DatasetFiles(private val root: Path, private val fileSystem: File
         fileSystem.delete(thumbnailFile(id, image.id), mustExist = false)
     }
 
-    /** Deletes just the image file, keeping the thumbnail; for an image now stored under another extension. */
+    /** Keeps the thumbnail; for an image now stored under another extension. */
     fun deleteImageFile(id: String, image: ImageRecord) = fileSystem.delete(imageFile(id, image), mustExist = false)
 
     fun read(path: Path): ByteArray = fileSystem.source(path).buffered().use { it.readByteArray() }
 
     fun readOrNull(path: Path): ByteArray? = if (fileSystem.exists(path)) read(path) else null
 
-    /**
-     * Removes files [record] doesn't reference, left behind by an interrupted write: temporary files, images
-     * of deleted records, and an image's old file after a conversion changed its extension.
-     */
+    /** Cleans up after interrupted writes, including old files from conversions that changed the extension. */
     fun deleteUnreferencedFiles(id: String, record: DatasetRecord) {
         val images = record.classes.flatMap { it.images }
         val expected = mapOf(

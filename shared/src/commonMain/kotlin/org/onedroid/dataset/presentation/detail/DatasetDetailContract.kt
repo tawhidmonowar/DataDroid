@@ -22,17 +22,12 @@ data class DatasetDetailState(
     val classes: List<ClassUi> = emptyList(),
     val balance: ClassBalance = computeClassBalance(emptyList()),
     val transfer: TransferUi? = null,
-    /** How images added to this dataset are stored. */
     val imageSettings: ImageSettings = ImageSettings(),
     /** The app's settings for new datasets, offered as a reset. */
     val defaultImageSettings: ImageSettings = ImageSettings(),
-    /** Images stored with earlier settings, waiting to be converted. */
     val outdatedImageCount: Int = 0,
-    /** The dataset's image conversion, while one runs. */
     val conversion: TransferUi? = null,
-    /** Picked folders waiting for the user to choose how they become classes. */
     val importPreview: ImportPreviewUi? = null,
-    /** Images auto-sort couldn't place, oldest first, waiting for the user to file or discard them. */
     val unknowns: List<UnknownImage> = emptyList(),
 ) {
     /** Edits wait while an import, export or conversion runs, so they can't race it. */
@@ -40,7 +35,6 @@ data class DatasetDetailState(
 
     val imageCount: Int get() = classes.sumOf { it.imageIds.size }
 
-    /** Classes with at least the recommended number of images. */
     val readyClassCount: Int get() = classes.count { it.imageIds.size >= RECOMMENDED_IMAGES_PER_CLASS }
 
     /** Outdated images can be converted (with passthrough settings there's nothing to convert them to). */
@@ -63,13 +57,11 @@ sealed interface DatasetDetailAction {
     data class OnDeleteClass(val classId: Int) : DatasetDetailAction
     data class OnClearClass(val classId: Int) : DatasetDetailAction
 
-    /** Files every unknown image in the class with [classId]. */
     data class OnUnknownsToClass(val classId: Int) : DatasetDetailAction
 
-    /** Files every unknown image in a new class named [name]. */
     data class OnUnknownsToNewClass(val name: String) : DatasetDetailAction
 
-    /** Discards the unknowns with [imageIds], or all of them when null. */
+    /** Null [imageIds] discards every unknown. */
     data class OnDiscardUnknowns(val imageIds: Set<Long>? = null) : DatasetDetailAction
     data class OnImagesPicked(val classId: Int, val images: List<ImageSource>) : DatasetDetailAction
     data class OnClassFolderPicked(val classId: Int, val folder: PickedFolder) : DatasetDetailAction
@@ -77,7 +69,6 @@ sealed interface DatasetDetailAction {
     data class OnDatasetZipPicked(val file: PickedFile) : DatasetDetailAction
     data object OnCancelTransfer : DatasetDetailAction
 
-    /** Deletes images, with undo offered for a few seconds. */
     data class OnDeleteImages(val imageIds: Set<Long>) : DatasetDetailAction
     data class OnUndoDelete(val imageIds: Set<Long>) : DatasetDetailAction
 
@@ -86,7 +77,6 @@ sealed interface DatasetDetailAction {
     data class OnMoveImages(val imageIds: Set<Long>, val toClassId: Int) : DatasetDetailAction
     data object OnExport : DatasetDetailAction
 
-    /** Stores new images with [settings]; [convertExisting] also converts the images already stored. */
     data class OnSaveImageSettings(val settings: ImageSettings, val convertExisting: Boolean) : DatasetDetailAction
     data object OnConvertImages : DatasetDetailAction
     data object OnCancelConversion : DatasetDetailAction
@@ -101,10 +91,8 @@ sealed interface DatasetDetailEvent {
     data class ShowMessage(val message: UiText) : DatasetDetailEvent
     data class ShareFile(val file: ExportedFile) : DatasetDetailEvent
 
-    /** Images were deleted; offer to bring [imageIds] back. */
     data class ShowUndo(val message: UiText, val imageIds: Set<Long>) : DatasetDetailEvent
 
-    /** Scroll the class list to a class that was just added. */
     data class FocusClass(val classId: Int) : DatasetDetailEvent
 }
 

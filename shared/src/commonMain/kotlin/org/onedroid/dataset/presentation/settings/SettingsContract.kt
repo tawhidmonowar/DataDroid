@@ -6,11 +6,8 @@ import org.onedroid.dataset.domain.model.ImageSettings
 
 data class SettingsState(
     val loading: Boolean = true,
-    /** The settings as last saved. */
     val saved: ImageSettings = ImageSettings(),
-    /** The settings being edited. */
     val draft: ImageSettings = ImageSettings(),
-    /** The auto-sort model as last saved, and as being edited. */
     val savedModel: EmbeddingModel = EmbeddingModel.DEFAULT,
     val draftModel: EmbeddingModel = EmbeddingModel.DEFAULT,
     val saving: Boolean = false,
@@ -20,7 +17,7 @@ data class SettingsState(
     val hasChanges: Boolean get() = !loading && (draft != saved || draftModel != savedModel)
 }
 
-/** A dataset that could switch to the new settings; [matches] when it already uses them. */
+/** [matches] when the dataset already uses the new settings. */
 data class DatasetChoiceUi(val id: String, val name: String, val imageCount: Int, val matches: Boolean)
 
 sealed interface SettingsAction {

@@ -59,7 +59,6 @@ class EmbeddingImageSorterTest {
         override fun close() = Unit
     }
 
-    /** Loads the fake backbone for the model named by the "model file". */
     private val fakeLoader = BackboneLoader { bytes -> backbone(EmbeddingModel.valueOf(bytes.decodeToString())) }
 
     private fun sorter(
@@ -117,7 +116,6 @@ class EmbeddingImageSorterTest {
         fresh.matcherFor(dataset(id)).value()
         assertEquals(6, embedCalls)
 
-        // Only the new image is embedded.
         repository.addImages(id, dataset(id).classes.first().id, listOf(source(fakeJpeg("red-more"))))
         fresh.matcherFor(dataset(id)).value()
         assertEquals(7, embedCalls)
@@ -151,7 +149,6 @@ class EmbeddingImageSorterTest {
         val sorter = sorter()
         sorter.matcherFor(dataset(id)).value()
         repository.deleteImages(id, dataset(id).classes.first { it.id == blue }.imageIds.toSet())
-        // With blue empty, a blue image matches nothing.
         assertTrue(sorter.classify(id, "blue-new").isUnknown)
         assertEquals(red, sorter.classify(id, "red-new").classId)
     }

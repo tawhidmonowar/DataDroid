@@ -31,10 +31,7 @@ actual fun decodeFitted(bytes: ByteArray, maxSide: Int): RgbImage {
     return fitted.toRgbImage()
 }
 
-/**
- * Decodes at the largest power-of-two subsampling that keeps [ratio] of the full size at least 1, or more
- * if needed to stay within [MAX_DECODE_PIXELS], so a huge photo never needs a full-size bitmap.
- */
+/** Subsamples within [MAX_DECODE_PIXELS] so a huge photo never needs a full-size bitmap. */
 private inline fun decodeSampled(bytes: ByteArray, ratio: (width: Int, height: Int) -> Int): Bitmap {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)

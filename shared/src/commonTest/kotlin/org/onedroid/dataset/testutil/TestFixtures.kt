@@ -44,14 +44,13 @@ class FakeImageProcessor : ImageProcessor {
     }
 }
 
-/** A fresh, empty directory for one test. */
 fun tempStorage(): StoragePaths {
     val root = Path(SystemTemporaryDirectory, "datadroid-test-" + Random.nextLong().toULong().toString(16))
     SystemFileSystem.createDirectories(root)
     return StoragePaths(datasetsRoot = Path(root, "datasets"), exportDirectory = Path(root, "exports"), settingsFile = Path(root, "settings.json"))
 }
 
-/** Writes [bytes] to a fresh temporary file, as a picked archive would be copied, and returns its path. */
+/** Stands in for a picked archive, which is copied to a temporary file. */
 fun tempFile(bytes: ByteArray): String {
     val path = Path(SystemTemporaryDirectory, "datadroid-test-" + Random.nextLong().toULong().toString(16) + ".zip")
     SystemFileSystem.sink(path).buffered().use { it.write(bytes) }

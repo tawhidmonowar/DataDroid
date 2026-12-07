@@ -26,10 +26,8 @@ import org.onedroid.dataset.domain.model.UnknownImage
 import org.onedroid.dataset.domain.repository.UnknownImageRepository
 
 /**
- * Keeps unknown images in their dataset's `unknown` folder: `<id>.image` holds the bytes as they were added and
- * `<id>.jpg` the preview. An image is written before its preview and only counts once both are there, so an
- * interrupted add or remove never leaves half an image; leftovers go when the folder is next read. Previews of
- * datasets read so far are held in memory.
+ * `unknown/<id>.image` holds the bytes and `<id>.jpg` the preview. An image is written before its preview and
+ * only counts once both are there, so an interrupted add or remove never leaves half an image.
  */
 class FileUnknownImageRepository(
     private val paths: StoragePaths,
@@ -38,14 +36,12 @@ class FileUnknownImageRepository(
 ) : UnknownImageRepository {
     private val mutex = Mutex()
 
-    /** Each dataset's unknown images read so far, oldest first. */
     private val loaded = MutableStateFlow<Map<String, List<UnknownImage>>>(emptyMap())
 
-    /** Guarded by [mutex]: the id each dataset's next image gets. Ids aren't reused while the app runs. */
+    /** Guarded by [mutex]. Ids aren't reused while the app runs. */
     private val nextIds = HashMap<String, Long>()
 
     override fun observe(datasetId: String): Flow<List<UnknownImage>> = flow {
-        // Already read: no need to wait for the lock and the IO dispatcher.
         if (datasetId !in loaded.value) locked(datasetId) { }
         emitAll(loaded.map { it[datasetId].orEmpty() }.distinctUntilChanged())
     }
@@ -84,7 +80,6 @@ class FileUnknownImageRepository(
         }
     }
 
-    /** Runs [block] with the dataset's unknown images, reading them first if they haven't been. */
     private suspend fun <T> locked(datasetId: String, block: (List<UnknownImage>) -> T): T = mutex.withLock {
         withContext(ioDispatcher) {
             val images = loaded.value[datasetId] ?: readAll(datasetId).also { images ->
@@ -95,7 +90,7 @@ class FileUnknownImageRepository(
         }
     }
 
-    /** The complete images in the dataset's folder, oldest first; anything else there is deleted. */
+    /** Anything other than complete images is deleted. */
     private fun readAll(datasetId: String): List<UnknownImage> {
         val directory = directory(datasetId)
         if (!fileSystem.exists(directory)) return emptyList()

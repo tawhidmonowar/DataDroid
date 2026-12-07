@@ -52,10 +52,6 @@ import org.onedroid.dataset.resources.message_images_sorted
 import org.onedroid.dataset.resources.message_images_unmatched
 import org.onedroid.dataset.resources.message_unknowns_full
 
-/**
- * The capture screen: saves camera frames and picked photos to the chosen class, or with auto-sort to the
- * class each looks like, holding the ones like no class with the unknowns.
- */
 class CaptureViewModel(
     private val datasetId: String,
     initialClassId: Int?,
@@ -74,17 +70,15 @@ class CaptureViewModel(
     private val _events = Channel<CaptureEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    /** The latest dataset, which the auto-sort matcher follows. */
     private val dataset = MutableStateFlow<Dataset?>(null)
 
-    /** Frames for a chosen class waiting to be saved; if saving falls behind, the oldest are dropped. */
     private val classCaptures = Channel<Pair<Int, ByteArray>>(capacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /** Auto-sort frames to save, and the latest frame to preview (dropped while sorting is busy). */
     private val autoCaptures = Channel<ByteArray>(capacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val previewFrames = Channel<ByteArray>(Channel.CONFLATED)
 
-    /** The matcher fitted to the dataset's current images; kept while capturing into a class, for a quick return. */
+    /** Kept while capturing into a class, so returning to auto-sort is quick. */
     private var matcher: ClassMatcher? = null
 
     private var transferJob: Job? = null
@@ -92,10 +86,7 @@ class CaptureViewModel(
     /** Whether the user has been told no more unknowns can be held, since there was last room. */
     private var warnedUnknownsFull = false
 
-    /**
-     * Dataset images and unknowns seen so far, null until the first of each arrives; whatever turns up after
-     * that was added while the screen is open, and joins [CaptureState.recent].
-     */
+    /** Null until the first emission; ids that appear later were added while the screen is open. */
     private var seenImageIds: MutableSet<Long>? = null
     private var seenUnknownIds: MutableSet<Long>? = null
 
@@ -202,7 +193,6 @@ class CaptureViewModel(
                 // A new dataset has nothing for auto-sort to compare with, so start with its first class.
                 state.loading && state.target == CaptureTarget.Auto && classes.isNotEmpty() && classes.all { it.imageIds.isEmpty() } ->
                     CaptureTarget.Class(classes.first().id)
-                // The class being captured into was deleted.
                 state.target is CaptureTarget.Class && classes.none { it.id == state.target.classId } -> CaptureTarget.Auto
                 else -> state.target
             }
@@ -251,10 +241,7 @@ class CaptureViewModel(
         }
     }
 
-    /**
-     * Refits the matcher whenever the dataset changes, so new images and classes count straight away, or the
-     * embedding model does. A new model analyses every image again, so auto-sort waits for it as it does at first.
-     */
+    /** A new embedding model re-analyses every image, so auto-sort waits for it as it does at first. */
     private suspend fun followDataset() {
         var fittedModel: EmbeddingModel? = null
         combine(dataset.filterNotNull(), sorter.model) { current, model -> current to model }.conflate().collect { (current, model) ->
@@ -275,7 +262,6 @@ class CaptureViewModel(
         }
     }
 
-    /** Sorts camera frames: saved ones go to their class (or the unknowns), others just update the preview. */
     private suspend fun sortFrames() {
         // A preview from before auto-sort was last left is out of date.
         do {
@@ -293,10 +279,7 @@ class CaptureViewModel(
         }
     }
 
-    /**
-     * Where [image] belongs, or null if sorting isn't ready or it isn't a decodable image. [saving] says the
-     * image will be saved, so its embedding is kept rather than worked out again once it's in the dataset.
-     */
+    /** With [saving], the embedding is kept so it isn't worked out again once the image is in the dataset. */
     private suspend fun classify(image: ByteArray, saving: Boolean): ClassMatch? {
         val fitted = matcher ?: return null
         return when (val embedded = sorter.embed(image, saving)) {
@@ -311,7 +294,6 @@ class CaptureViewModel(
         }
     }
 
-    /** Saves a sorted image to its class, or holds it with the unknowns for the user to decide. */
     private suspend fun file(match: ClassMatch, image: ByteArray) {
         val classId = match.classId
         if (classId == null) holdUnknown(image) else save(classId, listOf(ImageSource { image }))
@@ -323,10 +305,7 @@ class CaptureViewModel(
             .onFailure { showError(it) }
     }
 
-    /**
-     * Keeps [image] with the unknowns, on disk so it outlasts the camera and the app. False if it wasn't kept:
-     * it can't be decoded, saving failed, or [MAX_UNKNOWNS] are already waiting (which the user is told once).
-     */
+    /** Kept on disk to outlast the camera and the app; false if undecodable, unsaved, or [MAX_UNKNOWNS] are waiting. */
     private suspend fun holdUnknown(image: ByteArray): Boolean {
         if (_state.value.unknowns.size >= MAX_UNKNOWNS) {
             if (!warnedUnknownsFull) {
@@ -345,7 +324,6 @@ class CaptureViewModel(
         }
     }
 
-    /** Sorts picked photos: matches are saved to their classes, the rest join the unknowns. */
     private fun sortPickedImages(images: List<ImageSource>) {
         if (matcher == null || !_state.value.autoSort.ready) return
         runTransfer(TransferKind.SORT) {
@@ -433,10 +411,9 @@ class CaptureViewModel(
     }
 
     private companion object {
-        /** Unknown images kept at once, to bound the space they take; more aren't kept until there's room. */
+        /** Bounds the disk space unknowns take. */
         const val MAX_UNKNOWNS = 200
 
-        /** Recent captures shown; older ones are still in their class or under Unknown. */
         const val MAX_RECENT = 60
     }
 }

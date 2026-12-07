@@ -166,7 +166,6 @@ class FileDatasetRepositoryTest {
         val metadata = Json.decodeFromString(DatasetMetadata.serializer(), entries.getValue("Animal_Dataset/metadata.json").decodeToString())
         assertEquals(DatasetMetadata("Animal Dataset", listOf("Class_1"), 1, unknownFolder = "unknown", unknownImageCount = 2), metadata)
 
-        // Importing keeps them out of the classes.
         val contents = repository.readArchive(tempFile(zip)).value()
         assertEquals("Animal Dataset", contents.name)
         assertEquals(listOf("Class_1_0001.jpg"), contents.images.map { it.name })

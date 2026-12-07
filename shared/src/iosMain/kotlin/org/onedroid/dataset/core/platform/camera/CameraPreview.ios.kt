@@ -120,7 +120,7 @@ private fun currentCameraAccess(): CameraAccess = when (AVCaptureDevice.authoriz
 private class CameraController(
     device: AVCaptureDevice,
     private val mirror: Boolean,
-    /** The current capture callback, or null while not capturing; read on the camera queue. */
+    /** Null while not capturing; read on the camera queue. */
     private val capture: () -> ((ByteArray) -> Unit)?,
 ) : NSObject(), AVCaptureVideoDataOutputSampleBufferDelegateProtocol {
     val session = AVCaptureSession()

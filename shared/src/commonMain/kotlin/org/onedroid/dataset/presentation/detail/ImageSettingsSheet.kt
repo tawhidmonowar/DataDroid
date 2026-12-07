@@ -48,10 +48,7 @@ import org.onedroid.dataset.resources.dataset_image_settings_body
 import org.onedroid.dataset.resources.dataset_use_defaults
 import org.onedroid.dataset.resources.outdated_images
 
-/**
- * Edits a dataset's image settings. When they change and the dataset has images, the user can also convert
- * those images; that's confirmed first because it replaces the stored files.
- */
+/** Converting is confirmed first because it replaces the stored files. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ImageSettingsSheet(
@@ -118,7 +115,6 @@ fun ImageSettingsSheet(
     }
 }
 
-/** Confirms replacing [count] stored images with versions in [settings]. */
 @Composable
 fun ConvertConfirmDialog(count: Int, settings: ImageSettings, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ConfirmDialog(
@@ -130,7 +126,6 @@ fun ConvertConfirmDialog(count: Int, settings: ImageSettings, onConfirm: () -> U
     )
 }
 
-/** Offers to convert images stored with earlier settings. */
 @Composable
 fun OutdatedImagesCard(count: Int, enabled: Boolean, onConvert: () -> Unit, modifier: Modifier = Modifier) {
     ElevatedCard(modifier.fillMaxWidth()) {

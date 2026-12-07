@@ -5,10 +5,8 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Where an image belongs. [classId] is the class it's like, or null when it's unlike every class (unknown).
- * [closestClassId] is the nearest class either way (null only when no class has images), and [similarity]
- * how alike it is to that class, 0 to 1. [required] is the similarity that class needs at the strictness
- * matched with, 0 to 1, or null when there's no bar (strictness off, or no class has images).
+ * [classId] is null when the image is unlike every class; [closestClassId] is the nearest class either way.
+ * [required] is the similarity that class needs at the given strictness, or null when strictness is off.
  */
 data class ClassMatch(
     val classId: Int?,
@@ -20,36 +18,24 @@ data class ClassMatch(
 }
 
 /**
- * Sorts images into the classes they look like, from their embeddings, with no training.
+ * Embeddings are centred on the dataset's mean image so what every image has in common doesn't count as
+ * likeness. A class score blends similarity to the class centroid (robust for small classes) with mean
+ * similarity to its [NEIGHBOURS] most alike images (follows classes with several looks). Near-duplicates, such
+ * as one burst of camera frames, weigh as one image so a long burst can't drag a class towards one shot.
  *
- * Embeddings are normalised and centred on the dataset's mean image, so what every image has in common
- * doesn't count as likeness. An image's score for a class blends its cosine similarity to the class centroid
- * (robust for small classes) with its mean similarity to the class's [NEIGHBOURS] most alike images (which
- * follows classes with several looks, like a cup from the side and from above). Near-duplicates within a
- * class, such as one burst of camera frames, are grouped and together weigh as one image, so a long burst
- * can't drag a class towards one shot.
- *
- * Each class also gets a radius: the distance within which [COVERAGE] of its own images lie when each is
- * scored against the rest of the class. An image goes to the best-scoring class, unless it lies further from it
- * than strictness allows ([maxDistance]), when it's unknown.
+ * Each class's radius covers [COVERAGE] of its own images scored against the rest; an image further than
+ * strictness allows from its best class is unknown.
  */
 class ClassMatcher private constructor(
     private val classIds: List<Int>,
-    /** The mean image embeddings are centred on, or null with fewer than two classes. */
     private val mean: FloatArray?,
     private val classes: List<ClassModel>,
-    /** Per-class radius in score distance, before any margin. */
     private val radii: FloatArray,
-    /** Length of the embeddings fitted, or 0 when [isEmpty]; [match] needs embeddings of this length. */
     val dimensions: Int,
 ) {
-    /** True when no class has images, so every image is unknown. */
     val isEmpty: Boolean get() = classIds.isEmpty()
 
-    /**
-     * The class [embedding] belongs to. [strictness] runs from 0 (never unknown: always the nearest class)
-     * through 100 (only images very like a class's own belong to it).
-     */
+    /** [strictness] runs from 0 (always the nearest class) to 100 (only images very like a class's own). */
     fun match(embedding: FloatArray, strictness: Int): ClassMatch {
         if (classIds.isEmpty()) return ClassMatch(classId = null, closestClassId = null, similarity = 0f)
         val query = centred(embedding.normalized(), mean)
@@ -76,51 +62,32 @@ class ClassMatcher private constructor(
     companion object {
         const val DEFAULT_STRICTNESS = 50
 
-        /**
-         * Share of a class's own images its radius covers; the rest count as outliers. Well below 1, so a few
-         * misfiled images far from the rest can't stretch the radius over everything.
-         */
+        /** Well below 1 so a few misfiled images far from the rest can't stretch the radius over everything. */
         const val COVERAGE = 0.8f
 
-        /** Smallest radius, in score distance, so a class of very alike images still accepts slight changes. */
+        /** So a class of very alike images still accepts slight changes. */
         const val MIN_RADIUS = 0.12f
 
-        /**
-         * Radius when no class has enough distinct images to measure one: about the tightest a typical class
-         * measures on real datasets.
-         */
+        /** About the tightest a typical class measures on real datasets. */
         const val FALLBACK_RADIUS = 0.75f
 
-        /**
-         * Cosine similarity above which two images of a class count as near-duplicates (one burst of frames).
-         * Neighbouring camera frames measure above 0.86; different photos of one thing rarely pass 0.75.
-         */
+        /** Neighbouring camera frames measure above 0.86; different photos of one thing rarely pass 0.75. */
         const val DUPLICATE_SIMILARITY = 0.85f
 
-        /** How many of a class's most alike images (counting each group of near-duplicates once) are averaged. */
         const val NEIGHBOURS = 5
 
-        /**
-         * Builds the matcher from each class's image embeddings, by class id. Classes without images are left
-         * out; classes with too few distinct images to measure their spread borrow the typical radius of the
-         * others.
-         */
+        /** Classes with too few distinct images to measure their spread borrow the median radius of the others. */
         fun fit(embeddingsByClass: Map<Int, List<FloatArray>>): ClassMatcher = Fitter().fit(embeddingsByClass)
 
-        /**
-         * Labels each of [units] with its group of near-duplicates: the first earlier image it's at least
-         * [DUPLICATE_SIMILARITY] like joins that image's group, otherwise it starts one. Labels run 0 until the number of groups.
-         */
+        /** Greedy: each image joins the group of the first earlier image it's at least [DUPLICATE_SIMILARITY] like. */
         fun duplicateGroups(units: List<FloatArray>): IntArray {
             val grouper = DuplicateGrouper()
             return IntArray(units.size) { grouper.add(units[it]) }
         }
 
         /**
-         * How far (in score distance) an image may lie from a class of [radius] and still belong to it, at
-         * [strictness] 1..100. From [DEFAULT_STRICTNESS] up it scales the radius, from 1.1 radii down to 0.9 at
-         * 100. Below that it widens towards [MAX_DISTANCE] at 1, which accepts any image, so the slider reaches
-         * all the way down even for a tight class, whose radius alone would barely move.
+         * From [DEFAULT_STRICTNESS] up this scales the radius (1.1 down to 0.9). Below it widens towards
+         * [MAX_DISTANCE], which accepts anything, so the slider still has range for a tight class.
          */
         internal fun maxDistance(radius: Float, strictness: Int): Float {
             val s = strictness.coerceIn(1, 100)
@@ -130,7 +97,6 @@ class ClassMatcher private constructor(
             return maxOf(atDefault, atDefault + (MAX_DISTANCE - atDefault) * t)
         }
 
-        /** The radius margin from [DEFAULT_STRICTNESS] (1.1 radii) to 100 (0.9). */
         private fun marginFor(strictness: Int): Float {
             val t = (strictness - DEFAULT_STRICTNESS).toFloat() / (100 - DEFAULT_STRICTNESS)
             return DEFAULT_MARGIN + (STRICT_MARGIN - DEFAULT_MARGIN) * t
@@ -139,16 +105,13 @@ class ClassMatcher private constructor(
         private const val DEFAULT_MARGIN = 1.1f
         private const val STRICT_MARGIN = 0.9f
 
-        /** Score distance at strictness 1: similarity 0, so nothing is left unknown. */
         private const val MAX_DISTANCE = 1f
     }
 
     /**
-     * Fits matchers to a dataset again and again as it changes, each the same as [ClassMatcher.fit] would give.
-     * Grouping near-duplicates compares every image with every group of its class, most of a fit's cost, so each
-     * class's groups are kept between fits. A class that only gained images at the end (as the camera adds them)
-     * has just those grouped; any other change regroups it. Classes are recognised by the identity of their
-     * embedding arrays, so pass the same arrays each time. Not thread-safe.
+     * Grouping near-duplicates is most of a fit's cost, so groups are kept between fits and a class that only
+     * gained images at the end has just those grouped. Classes are recognised by the identity of their embedding
+     * arrays, so pass the same arrays each time. Not thread-safe.
      */
     class Fitter {
         private var grouped = HashMap<Int, GroupedClass>()
@@ -182,11 +145,9 @@ class ClassMatcher private constructor(
     }
 }
 
-/** Groups unit vectors into near-duplicates as they're added, as [ClassMatcher.duplicateGroups] describes. */
 private class DuplicateGrouper {
     private val leaders = ArrayList<FloatArray>()
 
-    /** The group [unit] joins. */
     fun add(unit: FloatArray): Int {
         val group = leaders.indexOfFirst { dot(it, unit) >= ClassMatcher.DUPLICATE_SIMILARITY }
         if (group >= 0) return group
@@ -195,9 +156,7 @@ private class DuplicateGrouper {
     }
 }
 
-/** One class's embeddings as unit vectors, with their near-duplicate groups; images can be added at the end. */
 private class GroupedClass(embeddings: List<FloatArray>) {
-    /** The arrays the class was built from, to recognise them next time. */
     private val sources = ArrayList<FloatArray>(embeddings.size)
     val units = ArrayList<FloatArray>(embeddings.size)
     private val grouper = DuplicateGrouper()
@@ -207,10 +166,10 @@ private class GroupedClass(embeddings: List<FloatArray>) {
         embeddings.forEach(::add)
     }
 
-    /** Group labels, a copy so later additions don't change a fitted matcher's. */
+    /** A copy, so later additions don't change an already fitted matcher. */
     fun groups(): IntArray = labels.copyOf(units.size)
 
-    /** Adds [embeddings] past the ones already here, or returns false if it isn't this class plus new images. */
+    /** Returns false unless [embeddings] is this class with new images appended. */
     fun extend(embeddings: List<FloatArray>): Boolean {
         if (embeddings.size < sources.size) return false
         for (i in sources.indices) if (embeddings[i] !== sources[i]) return false
@@ -231,10 +190,6 @@ private class GroupedClass(embeddings: List<FloatArray>) {
     }
 }
 
-/**
- * One class's images as centred unit vectors, each weighted by 1 / the size of its near-duplicate group so a
- * group counts once.
- */
 private class ClassModel(
     private val members: Array<FloatArray>,
     private val weights: FloatArray,
@@ -247,10 +202,6 @@ private class ClassModel(
 
     fun score(query: FloatArray): Float = score(query, centroid, excludedGroup = -1)
 
-    /**
-     * Centroid similarity blended with the mean similarity of the [ClassMatcher.NEIGHBOURS] nearest images,
-     * leaving out [excludedGroup]'s images.
-     */
     private fun score(query: FloatArray, centroid: FloatArray, excludedGroup: Int): Float {
         val similarities = FloatArray(members.size)
         val nearest = NearestFirst(similarities, members.size)
@@ -273,10 +224,7 @@ private class ClassModel(
         return (toCentroid + if (taken > 0f) total / taken else toCentroid) / 2
     }
 
-    /**
-     * The [ClassMatcher.COVERAGE] quantile of score distances when each group of this class (or an even spread
-     * of [MAX_PROBES] of them) is scored against the others. Null with fewer than [MIN_GROUPS] groups.
-     */
+    /** The [ClassMatcher.COVERAGE] quantile of leave-one-group-out score distances. */
     fun measureRadius(): Float? {
         val groupCount = groups.max() + 1
         if (groupCount < MIN_GROUPS) return null
@@ -300,10 +248,7 @@ private class ClassModel(
     }
 }
 
-/**
- * Indices of [similarities] from most to least similar, ties in index order (as a stable sort gives them),
- * without sorting all of them: a score only needs the first few. [offer] the indices, [heapify], then [pop].
- */
+/** Heap rather than a full sort since a score only needs the first few; ties in index order, as a stable sort. */
 private class NearestFirst(private val similarities: FloatArray, capacity: Int) {
     private val heap = IntArray(capacity)
     private var size = 0
@@ -355,11 +300,9 @@ internal fun FloatArray.normalized(): FloatArray {
     return if (norm == 0f) copyOf() else FloatArray(size) { this[it] / norm }
 }
 
-/** [unit] moved so [mean] is the origin, renormalised; [unit] itself when there's no mean. */
 private fun centred(unit: FloatArray, mean: FloatArray?): FloatArray =
     if (mean == null) unit else FloatArray(unit.size) { unit[it] - mean[it] }.normalized()
 
-/** The mean of every class's [vectors], each weighted by its entry in [weights]. */
 private fun weightedMean(vectors: List<List<FloatArray>>, weights: List<FloatArray>): FloatArray {
     val sum = FloatArray(vectors.first().first().size)
     var total = 0f

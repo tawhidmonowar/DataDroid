@@ -6,7 +6,7 @@ import org.onedroid.dataset.domain.model.DatasetClass
 import org.onedroid.dataset.domain.model.DatasetSummary
 import org.onedroid.dataset.domain.model.ImageSettings
 
-/** `dataset.json`: everything about a dataset except the image files themselves. */
+/** Stored as `dataset.json`. */
 @Serializable
 data class DatasetRecord(
     val version: Int = CURRENT_VERSION,
@@ -16,9 +16,8 @@ data class DatasetRecord(
     val nextClassId: Int,
     val nextImageId: Long,
     val classes: List<ClassRecord>,
-    /** How images added now are stored. */
     val imageSettings: ImageSettings = ImageSettings(),
-    /** Goes up each time [imageSettings] change; images stored with an older revision are outdated. */
+    /** Images stored with an older revision are outdated. */
     val settingsRevision: Int = 0,
 ) {
     val outdatedImages: List<ImageRecord> get() = classes.flatMap { c -> c.images.filter { it.revision != settingsRevision } }
@@ -32,18 +31,11 @@ data class DatasetRecord(
 @Serializable
 data class ClassRecord(val id: Int, val name: String, val images: List<ImageRecord> = emptyList())
 
-/**
- * An image file, `images/<id>.<extension>`, with its thumbnail at `thumbs/<id>.jpg`. [revision] is the
- * dataset's settings revision the file was stored with.
- */
+/** `images/<id>.<extension>`, with its thumbnail at `thumbs/<id>.jpg`. */
 @Serializable
 data class ImageRecord(val id: Long, val extension: String, val revision: Int = 0)
 
-/**
- * The `metadata.json` written at the top of an exported dataset zip. [unknownFolder] names the folder beside
- * the dataset folder that holds [unknownImageCount] images auto-sort couldn't place; it's left out when there
- * are none.
- */
+/** The `metadata.json` at the top of an exported zip. */
 @Serializable
 data class DatasetMetadata(
     val name: String,

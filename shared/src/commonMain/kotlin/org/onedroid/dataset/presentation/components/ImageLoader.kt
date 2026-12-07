@@ -24,10 +24,7 @@ import org.onedroid.dataset.domain.repository.DatasetRepository
 import org.onedroid.dataset.core.platform.image.decodeFitted
 import org.onedroid.dataset.core.platform.image.toImageBitmap
 
-/**
- * Decodes dataset images for display, keeping recently shown thumbnails in memory so scrolling back
- * doesn't decode them again. Call from the main thread; decoding itself runs in the background.
- */
+/** Call from the main thread; decoding itself runs in the background. */
 class ImageLoader(private val repository: DatasetRepository) {
     private val thumbnails = LinkedHashMap<String, ImageBitmap>()
 
@@ -43,7 +40,6 @@ class ImageLoader(private val repository: DatasetRepository) {
         return bitmap
     }
 
-    /** The image at up to [FULL_IMAGE_SIZE] pixels on its longer side, keeping its aspect ratio. */
     suspend fun fullImage(datasetId: String, imageId: Long): ImageBitmap? {
         val bytes = repository.readImage(datasetId, imageId).getOrNull() ?: return null
         return decode(bytes, FULL_IMAGE_SIZE)
@@ -65,7 +61,6 @@ class ImageLoader(private val repository: DatasetRepository) {
 /** Null in previews, where images simply show their placeholder. */
 val LocalImageLoader = staticCompositionLocalOf<ImageLoader?> { null }
 
-/** A dataset image's thumbnail, cropped to fill [size]; a tinted placeholder shows while it loads. */
 @Composable
 fun DatasetThumbnail(
     datasetId: String,

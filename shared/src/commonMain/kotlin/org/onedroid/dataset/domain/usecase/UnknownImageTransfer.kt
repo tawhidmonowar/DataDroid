@@ -12,7 +12,6 @@ import org.onedroid.dataset.domain.repository.ImageSorter
 import org.onedroid.dataset.domain.repository.ProgressListener
 import org.onedroid.dataset.domain.repository.UnknownImageRepository
 
-/** Exports a dataset with the images auto-sort couldn't place, in an `unknown` folder beside it. */
 class ExportDataset(
     private val repository: DatasetRepository,
     private val unknownImages: UnknownImageRepository,
@@ -25,12 +24,12 @@ class ExportDataset(
     }
 }
 
-/** Adds images to a dataset's unknowns, as when an export with an `unknown` folder is imported. */
+/** Used when an export with an `unknown` folder is imported. */
 class KeepUnknownImages(
     private val sorter: ImageSorter,
     private val unknownImages: UnknownImageRepository,
 ) {
-    /** Returns how many were kept; images that can't be read or decoded are skipped. */
+    /** Images that can't be read or decoded are skipped. */
     suspend operator fun invoke(datasetId: String, images: List<ImageSource>): Result<Int, DataError.Local> {
         var kept = 0
         for (source in images) {

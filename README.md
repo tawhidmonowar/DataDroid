@@ -8,128 +8,57 @@
 
 <div align="center">
 
+[![CI](https://github.com/tawhidmonowar/DataDroid/actions/workflows/ci.yml/badge.svg)](https://github.com/tawhidmonowar/DataDroid/actions/workflows/ci.yml)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-1.12.1-4285F4?logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
 [![Platforms](https://img.shields.io/badge/platforms-Android_%7C_iOS-34A853)](#requirements)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](#run-on-android)
 [![iOS](https://img.shields.io/badge/iOS-18.2%2B-000000?logo=apple&logoColor=white)](#run-on-ios)
-[![On-device AI](https://img.shields.io/badge/AI-on--device-FF6F00?logo=tensorflow&logoColor=white)](#features)
+[![On-device AI](https://img.shields.io/badge/AI-on--device-FF6F00?logo=tensorflow&logoColor=white)](#how-it-works)
+
+**[Website](https://tawhidmonowar.github.io/DataDroid)** · **[Demo video](https://drive.google.com/file/d/1b_TivJtaGTHIT2_ssrDqxO-FXgBVm2u5/view)** · **[Contest essay](docs/ESSAY.md)**
 
 </div>
 
-DataDroid is a cross-platform, on-device image dataset studio built with Kotlin Multiplatform and Compose
-Multiplatform. Create image classification datasets on Android and iOS, capture or import images per class,
-check class balance, and export a ready-to-train zip.
+## Why DataDroid
 
-Everything runs on the device, including the auto-sort model, so no image ever leaves the phone.
+In my university Machine Learning course, my team built a dataset of handwritten Bangla characters using photos
+from our phones. Taking the photos was easy. Sorting thousands of them into the right folders by hand was not,
+and we had to finish that before we could train anything.
 
-**Platforms:** Android (phone and tablet, Android 7.0+) and iOS (iPhone and iPad, iOS 18.2+).
+DataDroid is the tool I wish we had. It turns your phone into an image dataset studio: create classes, capture or
+import photos, and let on-device AI sort new images into the right class as you shoot. When you're done, export a
+zip that PyTorch `ImageFolder` and Keras `image_dataset_from_directory` load as is. There's no account, and no photo
+ever leaves your phone.
 
-## Contents
+It runs on Android (7.0+) and iOS (18.2+), on phones and tablets, from one Kotlin Multiplatform codebase.
 
-- [Demo](#demo)
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Requirements](#requirements)
-- [Run on Android](#run-on-android)
-- [Run on iOS](#run-on-ios)
-- [Try the key features](#try-the-key-features)
-- [Architecture](#architecture)
-- [Tests](#tests)
-- [License and attribution](#license-and-attribution)
-- [Contest essay](#contest-essay)
+## How it works
 
+Point the camera without picking a class and DataDroid labels what it sees live, with a similarity score, and
+saves each image to the class it matches best. Tap the shutter for one photo, or hold it to capture about five
+frames a second. Anything that doesn't match goes under **Unknown**, where one tap turns it into a new class.
 
-## Demo
+There's no training step. A pretrained model (MobileNetV3-Small, MobileNetV3-Large or DINOv2, your choice in
+Settings) turns each image into an embedding, and DataDroid compares it with the images already in each class. So
+auto-sort works as soon as each class has a few examples.
 
-▶️ **[Watch the demo video](https://drive.google.com/file/d/1b_TivJtaGTHIT2_ssrDqxO-FXgBVm2u5/view)** (Google Drive)
+Before you export, DataDroid checks class balance and warns you about empty, small or uneven classes. You can also
+review images in a gallery, import existing folders or zips, and choose the size, format and compression your
+images are saved in.
 
-## Features
+## Try it in two minutes
 
-### Datasets and classes
+1. Create a **New dataset**, then add a second class (for example "cup" and "book").
+2. Open the camera, pick the "cup" chip and take three or four photos of a cup. Do the same for a book.
+3. Switch the chip to **Auto** and point the camera at either object. You'll see the live label and score, and
+   each shot lands in the right class.
+4. Point it at something else. It goes under **Unknown**, where you can turn it into a new class.
+5. Check **Show class balance**, then tap **Export ZIP** and share it.
 
-- Create, rename and delete datasets. Each new dataset starts with one class.
-- Add, rename, clear and delete classes. Class names are unique within a dataset.
-- Each class shows its image count, a progress bar towards 20 images and its newest thumbnails.
-
-### Capture
-
-- One full-screen camera for the whole dataset, with a square viewfinder.
-- Chips under the viewfinder choose where images go: **Auto**, or one class. A new class can be added from the chip row.
-- Tap the shutter for one image, or hold it to record about 5 frames a second.
-- Switch between the front and back cameras.
-- A counter shows how many images were taken in this session.
-- Pick photos from the library; they go to the chosen class, or are auto-sorted.
-
-### Auto-sort (on-device AI)
-
-- Captured images go to the class they look most like, with a live label and similarity score over the viewfinder.
-- Images unlike every class wait under **Unknown**. From there they can start a new class, join an existing one, or be discarded. They are kept on disk, so closing the app loses none.
-- **Unknown detection** sets how alike an image must be to a class (0 turns it off).
-- Three models to choose from in Settings:
-  - MobileNetV3-Small (default): about 4 MB, fastest.
-  - MobileNetV3-Large: about 11 MB, richer features.
-  - DINOv2 ViT-S/14: about 23 MB, slowest, most accurate.
-- Each image is analysed once per model. Results are cached, so switching back to a model is instant.
-
-### Image size, format and compression
-
-- **Image size:** Original, **Fit** (longest side at most the chosen size, keeping the aspect ratio) or
-  **Square** (center-cropped). Size presets from 128 to 1024 px (default 224 px), or any size from 32 to 4096 px.
-- **Format:** Original, JPEG, PNG or WebP.
-- **Compression quality:** 10 to 100 for JPEG and WebP, with **High** (95), **Balanced** (85) and **Small** (70)
-  presets. The default is 90.
-- Set it as the app default in Settings, or per dataset from the dataset menu.
-- When the settings change, images already in the dataset can be converted too.
-- The default keeps every image exactly as captured.
-
-### Import
-
-- Add images to a class from the photo library or a folder.
-- Import a folder or zip of class folders, into an existing dataset (merged by class name) or as a new dataset.
-- For nested folders, choose how classes are named: top folder, last folder or full path.
-- `train` / `validation` / `test` split folders can be merged into one set of classes.
-- Files that aren't images are skipped.
-
-### Review
-
-- Gallery per class with multi-select to move or delete images.
-- Full-screen viewer: swipe between images, pinch to zoom, move or delete.
-- Deletes can be undone for a few seconds.
-
-### Class balance
-
-- Shows how many classes are ready, total images and images per class, with a bar for each class.
-- Warns about too few classes, empty classes, classes under 20 images, and imbalance (largest class 1.5× the smallest or more).
-
-### Export
-
-- Export the dataset as a zip and share it through the system share sheet:
-
-  ```
-  Animal_Dataset/
-  ├── metadata.json
-  ├── cat/cat_0001.jpg
-  ├── dog/dog_0001.png
-  └── bird/bird_0001.jpg
-  unknown/unknown_0001.jpg
-  ```
-
-- Works with folder-based loaders such as PyTorch `ImageFolder` and Keras `image_dataset_from_directory`.
-- Empty classes are left out. Unknown images go in an `unknown` folder beside the dataset folder, so training
-  tools don't take them for a class.
-- An exported zip can be imported again as a new dataset; its unknown images go back under **Unknown**.
-
-### Privacy and platform
-
-- Everything runs on the device, including the AI models. No account, and no image leaves the phone.
-- Android 7.0+ and iOS 18.2+, on phones and tablets, from one shared Kotlin Multiplatform codebase.
-- Light and dark themes follow the system.
+No camera (for example the iOS simulator)? Use **Import dataset (.zip)** or **Import class folders** instead.
 
 ## Screenshots
-
-Datasets, classes and class balance; auto-sort matching objects live in the camera, and marking an unfamiliar one
-as Unknown; and image settings. Screenshots are from Android; the iOS app shares the same interface.
 
 <table align="center">
   <tr>
@@ -158,124 +87,106 @@ as Unknown; and image settings. Screenshots are from Android; the iOS app shares
   </tr>
 </table>
 
+## Built with Kotlin Multiplatform
+
+About 87% of the Kotlin code lives in `commonMain`: the Compose Multiplatform UI, MVI ViewModels, navigation,
+storage, zip import and export, and the matching logic. Only the platform edges are written twice, through
+`expect`/`actual`. Android uses CameraX and LiteRT; iOS uses AVFoundation and the TensorFlow Lite C API through
+Kotlin/Native cinterop. A shared `Backbone` interface hides the inference engine, so both platforms sort images
+exactly the same way.
+
+| Shared in `commonMain` | Written per platform (`androidMain` / `iosMain`) |
+|---|---|
+| Compose UI, MVI ViewModels, type-safe navigation | Camera: CameraX / AVFoundation |
+| Dataset storage, zip import and export | Model runtime: LiteRT / TensorFlow Lite C via cinterop |
+| Image preprocessing, embedding cache, class matching | Image decoding and encoding |
+| Class balance checks, settings, Koin DI | File and photo pickers, share sheet |
+
+<p align="center">
+  <img alt="DataDroid system overview: Android and iOS app shells run the shared Kotlin Multiplatform module, which calls on-device camera, model runtime, system services and app files" src="docs/assets/system-diagram.png" width="100%">
+</p>
+
 ## Requirements
 
-| Tool | Version | Needed for |
-|---|---|---|
-| JDK | 17 or newer to start Gradle. Gradle downloads the JDK 21 it runs on (see `gradle/gradle-daemon-jvm.properties`). | Both |
-| Android Studio | A recent stable release that supports Android Gradle Plugin 9.4, with Android SDK 37 | Android |
-| Android device or emulator | Android 7.0 (API 24) or newer. A camera is optional. | Android |
-| macOS with Xcode | Xcode 26 (the version the project is developed with), with an iOS 18.2+ simulator or device | iOS |
-| Internet access | On the first build, to download Gradle dependencies and the TensorFlow Lite C framework | Both |
-
-Clone the repository first:
+You'll need JDK 17+ to start Gradle, Android Studio with Android SDK 37 for Android, and Xcode 26 on macOS for iOS.
+The first build also needs internet access to download dependencies and the TensorFlow Lite C framework.
 
 ```bash
 git clone https://github.com/tawhidmonowar/DataDroid.git
 ```
 
-```bash
-cd DataDroid
-```
-
 ## Run on Android
 
-**From Android Studio**
+Open the project in Android Studio, pick the `androidApp` configuration and press **Run**. Or from the command line,
+with a device or emulator connected:
 
-1. Open the `DataDroid` folder in Android Studio and wait for the Gradle sync to finish.
-2. Pick the `androidApp` run configuration and an emulator or a connected device.
-3. Press **Run**.
-
-**From the command line**
-
-1. Connect a device with USB debugging on, or start an emulator.
-2. Build and install the debug app:
-
-   ```bash
-   ./gradlew :androidApp:installDebug
-   ```
-
-3. Open **DataDroid** from the launcher.
+```bash
+./gradlew :androidApp:installDebug
+```
 
 To build an APK without installing it, run `./gradlew :androidApp:assembleDebug`. The APK is written to
-`androidApp/build/outputs/apk/debug/`.
-
-The emulator camera works with its virtual scene or a webcam. On a real device, allow camera access when
-the app asks.
+`androidApp/build/outputs/apk/debug/`. On a real device, allow camera access when the app asks.
 
 ## Run on iOS
 
-1. Open `iosApp/iosApp.xcodeproj` in Xcode.
-2. Choose the `iosApp` scheme and an iPhone or iPad simulator.
-3. Press **Run**.
+Open `iosApp/iosApp.xcodeproj` in Xcode, choose the `iosApp` scheme and press **Run**. The first build takes a few
+minutes while Gradle compiles the shared code and downloads TensorFlow Lite.
 
-The first build takes several minutes. Xcode's build phase calls Gradle
-(`:shared:embedAndSignAppleFrameworkForXcode`), which compiles the shared Kotlin code and downloads the
-TensorFlow Lite C framework (`:shared:downloadTfliteC`) into `third_party/`. Later builds are
-incremental.
+The simulator has no camera, so use the photo library or import a folder or zip there. You can drag images onto
+the simulator window to add them to its Photos library.
 
-**On a physical iPhone or iPad** (needed for the camera, since the simulator has none):
+To run on a real iPhone or iPad:
 
-1. Open `iosApp/Configuration/Config.xcconfig` and set `TEAM_ID` to your Apple Developer team ID. A free
-   personal team works. The bundle ID becomes `org.onedroid.dataset.DataDroid<TEAM_ID>`, so it is unique to you.
+1. Set `TEAM_ID` in `iosApp/Configuration/Config.xcconfig` to your Apple Developer team ID. A free personal team
+   works.
 2. Select your device in Xcode and press **Run**.
-3. If iOS blocks the app, trust your developer certificate in
-   **Settings › General › VPN & Device Management**.
-
-On the simulator, use the photo library, **Import class folders** or **Import dataset (.zip)** to add images
-instead of the camera. Drag images onto the simulator window to add them to its Photos library.
-
-## Architecture
-
-Most of the code is shared. About 87% of the app's Kotlin lives in `commonMain` (roughly 9,600 lines),
-against about 570 lines in `androidMain` and 800 in `iosMain`. The Android and iOS app shells are a few
-dozen lines each.
-
-<p align="center">
-  <img alt="DataDroid system overview: Android and iOS app shells run the shared Kotlin Multiplatform module (presentation, domain, data, core.platform, core.di), which calls on-device camera, model runtime, system services and app files" src="docs/assets/system-diagram.png" width="100%">
-</p>
-
-A single `shared` module holds everything, layered by package under `org.onedroid.dataset`:
-
-| Package | Contents |
-|---|---|
-| `domain` | `Result`/`DataError` typed errors, models, repository interfaces (`DatasetRepository`, `ImageSorter`, `SettingsRepository`), use cases (class balance, class matching, name validation, folder grouping, export naming) |
-| `data` | `FileDatasetRepository` (JSON record + image files per dataset), streaming `ZipWriter`/`ZipReader` with a shared CRC-32, exporter/importer, image processing, settings storage, `EmbeddingImageSorter` |
-| `presentation` | MVI screens (`State`/`Action`/`Event`/`ViewModel`, `Root` + `Screen` composables), theme, components (`UiText`, `ObserveAsEvents`, dialogs), type-safe navigation |
-| `core.platform` | `expect`/`actual` camera (CameraX / AVFoundation), pickers, share sheet, image codecs, and the image model backbone (LiteRT on Android, the TensorFlow Lite C API through cinterop on iOS) |
-| `core.di` | Koin modules; `initKoin` is called from `DataDroidApplication` (Android) and `iOSApp.init` (iOS) |
-
-Only the platform boundaries are written per platform: camera, image decoding and encoding, file and photo
-pickers, the share sheet, zip inflation, and the model runtime. Image preprocessing for the model
-(`toInputTensor`), the embedding cache, and class matching are shared, so both platforms sort images the
-same way.
-
-Storage: `<app files>/datasets/<id>/dataset.json`, `images/<imageId>.<ext>`, `thumbs/<imageId>.jpg`,
-`embeddings.bin`.
+3. If iOS blocks the app, trust your developer certificate in **Settings › General › VPN & Device Management**.
 
 ## Tests
 
-The shared tests in `shared/src/commonTest` run on both platforms:
+Shared tests in `shared/src/commonTest` run on both platforms:
 
-- JVM: `./gradlew :shared:testAndroidHostTest`
-- iOS simulator (macOS only): `./gradlew :shared:iosSimulatorArm64Test`
+```bash
+./gradlew :shared:testAndroidHostTest
+```
 
-## License and attribution
+```bash
+./gradlew :shared:iosSimulatorArm64Test
+```
 
-DataDroid is licensed under the [Apache License 2.0](LICENSE).
+## Python scripts
 
-It bundles a DINOv2 ViT-S/14 image encoder converted from [Meta's DINOv2](https://github.com/facebookresearch/dinov2)
-(Apache 2.0; conversion script in `docs/scripts/export_dinov2.py`), and the MobileNetV3-Small and MobileNetV3-Large
-image embedders from
-[Google MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/image_embedder) (Apache 2.0),
-uses LiteRT on Android and the TensorFlow Lite C runtime on iOS (Apache 2.0), and includes Material Design
-icon paths (Apache 2.0). See [NOTICE](NOTICE) for details and sources.
+You don't need Python to build or run the app. These scripts in [`docs/scripts`](docs/scripts) are how I prepared
+the DINOv2 model and measured how well auto-sort works. Each one lists its dependencies at the top of the file.
 
-## Contest essay
+| Script | What it does |
+|---|---|
+| [`export_dinov2.py`](docs/scripts/export_dinov2.py) | Converts Meta's DINOv2 ViT-S/14 into the `.tflite` model the app ships, with normalisation built into the graph. Supports fp32, fp16 and int8-weight output (the app uses int8w, about 23 MB). |
+| [`embed_dataset.py`](docs/scripts/embed_dataset.py) | Embeds a folder-of-class-folders dataset the same way the app does, including simulated burst frames, and writes a binary file for the matcher benchmark. |
+| [`paper_figures.py`](docs/scripts/paper_figures.py) | Draws the evaluation figures from the CSVs in `docs/paper/data`. |
 
-The essay for the Kotlin Multiplatform Contest is in [docs/ESSAY.md](docs/ESSAY.md).
+For example, to export the model and benchmark the matcher on your own dataset:
+
+```bash
+python docs/scripts/export_dinov2.py dinov2.tflite int8w
+```
+
+```bash
+python docs/scripts/embed_dataset.py model.tflite path/to/dataset embeddings.bin 20 5
+```
+
+```bash
+DATADROID_EMBEDDINGS="$PWD/embeddings.bin" ./gradlew :shared:testAndroidHostTest --tests "*MatcherBenchmark*"
+```
+
+## License
+
+DataDroid is licensed under the [Apache License 2.0](LICENSE). It bundles DINOv2 ViT-S/14 converted from
+[Meta's DINOv2](https://github.com/facebookresearch/dinov2) and the MobileNetV3 image embedders from
+[Google MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/image_embedder), all Apache 2.0. See
+[NOTICE](NOTICE) for details.
 
 ## Author
 
-**Tawhid Monowar** - *Computer Science & Engineering Student* <br>
-[LinkedIn](https://www.linkedin.com/in/tawhidmonowar) | [Portfolio](https://tawhidmonowar.github.io)  | [Email](mailto:tawhidmonowar@duck.com)
+**Tawhid Monowar** <br>
+[LinkedIn](https://www.linkedin.com/in/tawhidmonowar) | [Portfolio](https://tawhidmonowar.github.io) | [Email](mailto:tawhidmonowar@duck.com)

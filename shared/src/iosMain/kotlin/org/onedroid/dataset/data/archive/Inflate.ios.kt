@@ -21,8 +21,7 @@ import platform.zlib.z_stream
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual fun inflateRaw(data: ByteArray, offset: Int, length: Int, uncompressedSize: Int): ByteArray {
-    // One spare byte, so data that expands past uncompressedSize is caught rather than cut off. It also
-    // keeps the buffer non-empty, since pinning an empty array gives no address.
+    // One spare byte catches data that expands past uncompressedSize, and keeps the buffer non-empty for pinning.
     val output = ByteArray(uncompressedSize + 1)
     // Pinning gives no address past the end, so empty input points at a dummy byte instead.
     val input = if (length == 0) ByteArray(1) else data

@@ -1,16 +1,11 @@
 package org.onedroid.dataset.data.archive
 
-/**
- * Minimal ZIP reader: reads the central directory, and supports stored and DEFLATE-compressed entries,
- * which covers [ZipWriter] and archives made by desktop zip tools, up to 4 GB. No ZIP64 or encryption. Throws
- * [IllegalArgumentException] for anything it can't read, or [ZipTooLargeException] past the size limit.
- */
+/** Stored and DEFLATE entries up to 4 GB; no ZIP64 or encryption. */
 object ZipReader {
 
-    /** A file in the archive, decoded only when [read] is called. */
     class Entry internal constructor(
         val name: String,
-        /** Uncompressed size in bytes, as recorded in the archive; [read] fails if the data doesn't match. */
+        /** As recorded in the archive; [read] fails if the data doesn't match. */
         val size: Int,
         private val decode: () -> ByteArray,
     ) {
@@ -18,10 +13,8 @@ object ZipReader {
     }
 
     /**
-     * The archive's files in central directory order, without decoding them; directory entries are
-     * skipped. Only the central directory and local headers are read up front, so the archive can live on
-     * disk. Fails up front if the recorded sizes add up to more than [maxTotalSize] bytes, so a small
-     * crafted archive can't claim an absurd amount of data.
+     * Only the central directory and local headers are read up front, so the archive can live on disk. Fails
+     * early past [maxTotalSize] so a small crafted archive can't claim an absurd amount of data.
      */
     fun entries(source: ZipSource, maxTotalSize: Long = DEFAULT_MAX_TOTAL_SIZE): List<Entry> {
         val tailLength = minOf(source.size, 22L + 0xFFFF).toInt()
@@ -80,11 +73,9 @@ object ZipReader {
         return entries
     }
 
-    /** The files in a zip held in memory; see the [ZipSource] overload. */
     fun entries(zip: ByteArray, maxTotalSize: Long = DEFAULT_MAX_TOTAL_SIZE): List<Entry> =
         entries(ByteArrayZipSource(zip), maxTotalSize)
 
-    /** Every file in the archive, decoded; see [entries]. */
     fun read(zip: ByteArray, maxTotalSize: Long = DEFAULT_MAX_TOTAL_SIZE): Map<String, ByteArray> =
         entries(zip, maxTotalSize).associate { it.name to it.read() }
 
