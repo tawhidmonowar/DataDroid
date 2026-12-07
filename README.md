@@ -95,9 +95,9 @@ images are saved in.
   </tr>
 </table>
 
-## Built with Kotlin Multiplatform
+## Built with Kotlin & Compose Multiplatform
 
-About 87% of the Kotlin code lives in `commonMain`: the Compose Multiplatform UI, MVI ViewModels, navigation,
+Most of the Kotlin code lives in `commonMain`: the Compose Multiplatform UI, MVI ViewModels, navigation,
 storage, zip import and export, and the matching logic. Only the platform edges are written twice, through
 `expect`/`actual`. Android uses CameraX and LiteRT; iOS uses AVFoundation and the TensorFlow Lite C API through
 Kotlin/Native cinterop. A shared `Backbone` interface hides the inference engine, so both platforms sort images
@@ -196,5 +196,5 @@ DataDroid is licensed under the [Apache License 2.0](LICENSE). It bundles DINOv2
 
 ## Author
 
-**Tawhid Monowar** <br>
+**Tawhid Monowar** · *Computer Science & Engineering Student* <br>
 [LinkedIn](https://www.linkedin.com/in/tawhidmonowar) | [Portfolio](https://tawhidmonowar.github.io) | [Email](mailto:tawhidmonowar@duck.com)
