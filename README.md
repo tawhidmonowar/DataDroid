@@ -18,6 +18,8 @@
 
 **[Website](https://tawhidmonowar.github.io/DataDroid)** · **[Demo video](https://drive.google.com/file/d/1b_TivJtaGTHIT2_ssrDqxO-FXgBVm2u5/view)** · **[Essay](docs/ESSAY.md)**
 
+<p>DataDroid is a cross-platform Android and iOS application that simplifies image dataset creation using on-device AI, providing tools to capture, organize, and manage image datasets with AI-powered auto-sorting. Built with Kotlin Multiplatform and Compose Multiplatform.</p>
+
 </div>
 
 ## Why DataDroid
