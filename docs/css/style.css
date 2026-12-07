@@ -476,19 +476,92 @@ pre {
 }
 
 .hero-visual {
+  position: relative;
   display: flex;
   justify-content: center;
-  gap: 20px;
+  align-items: flex-start;
+  min-height: 0;
+  isolation: isolate;
 }
 
-.hero-visual .phone:nth-child(2) {
+/* Soft glow behind the phones. */
+.hero-visual::before {
+  content: "";
+  position: absolute;
+  inset: 10% 5% 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 28%, transparent), transparent);
+  filter: blur(24px);
+}
+
+.hero-visual .phone {
+  width: min(232px, 58vw);
+  transition: transform 0.4s ease;
+}
+
+.hero-visual .phone-back {
   display: none;
-  margin-top: 48px;
+  transform: rotate(-6deg) translateY(28px);
+  margin-right: -64px;
+  opacity: 0.96;
+}
+
+.hero-visual .phone-front {
+  position: relative;
+  z-index: 1;
+  transform: rotate(3deg);
 }
 
 @media (min-width: 480px) {
-  .hero-visual .phone:nth-child(2) {
+  .hero-visual .phone-back {
     display: block;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-visual:hover .phone-back {
+    transform: rotate(-8deg) translate(-10px, 22px);
+  }
+
+  .hero-visual:hover .phone-front {
+    transform: rotate(2deg) translateY(-6px);
+  }
+}
+
+.hero-chip {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hero-chip svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--android);
+}
+
+.hero-chip-offline {
+  bottom: 6%;
+  left: max(0px, calc(50% - 260px));
+}
+
+@media (min-width: 560px) {
+  .hero-chip {
+    display: inline-flex;
   }
 }
 
@@ -497,10 +570,13 @@ pre {
 .phone {
   width: min(240px, 62vw);
   flex-shrink: 0;
-  padding: 8px;
-  border-radius: 20px;
-  background: #1f1f1f;
-  box-shadow: var(--shadow-lg);
+  padding: 7px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #3a3b3e, #151618 55%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 2px 4px rgb(0 0 0 / 0.12),
+    var(--shadow-lg);
 }
 
 .phone.small {
@@ -510,7 +586,7 @@ pre {
 .screen {
   position: relative;
   aspect-ratio: 9 / 19.5;
-  border-radius: 12px;
+  border-radius: 21px;
   overflow: hidden;
   background: linear-gradient(160deg, var(--primary-container), var(--surface));
 }
