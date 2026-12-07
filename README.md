@@ -53,11 +53,10 @@ images are saved in.
 
 - **Datasets and classes**: create datasets, add classes and capture or import photos into each one.
 - **AI auto-sort**: point the camera without picking a class and each image is saved to the class it matches
-  best, with a live label and similarity score.
-- **No training step**: pretrained embedding models compare new images with the examples already in each class,
-  so auto-sort works after a few photos per class.
+  best.
+- **No training step**: Pretrained Embedded AI models enable auto-sorting from just a few class examples.
 - **Choice of model**: MobileNetV3-Small, MobileNetV3-Large or DINOv2, selectable in Settings.
-- **Unknown detection**: images that match no class go under **Unknown**, where one tap turns them into a new class.
+- **Unknown detection**: images that match no class go under **Unknown**.
 - **Burst capture**: tap the shutter for one photo, or hold it to capture about five frames a second.
 - **Class balance checks**: warnings for empty, small or uneven classes before you export.
 - **Gallery review**: browse and review the images in each class.
