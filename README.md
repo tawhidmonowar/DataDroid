@@ -49,16 +49,23 @@ Before you export, DataDroid checks class balance and warns you about empty, sma
 review images in a gallery, import existing folders or zips, and choose the size, format and compression your
 images are saved in.
 
-## Try it in two minutes
+## Features
 
-1. Create a **New dataset**, then add a second class (for example "cup" and "book").
-2. Open the camera, pick the "cup" chip and take three or four photos of a cup. Do the same for a book.
-3. Switch the chip to **Auto** and point the camera at either object. You'll see the live label and score, and
-   each shot lands in the right class.
-4. Point it at something else. It goes under **Unknown**, where you can turn it into a new class.
-5. Check **Show class balance**, then tap **Export ZIP** and share it.
-
-No camera (for example the iOS simulator)? Use **Import dataset (.zip)** or **Import class folders** instead.
+- **Datasets and classes**: create datasets, add classes and capture or import photos into each one.
+- **AI auto-sort**: point the camera without picking a class and each image is saved to the class it matches
+  best, with a live label and similarity score.
+- **No training step**: pretrained embedding models compare new images with the examples already in each class,
+  so auto-sort works after a few photos per class.
+- **Choice of model**: MobileNetV3-Small, MobileNetV3-Large or DINOv2, selectable in Settings.
+- **Unknown detection**: images that match no class go under **Unknown**, where one tap turns them into a new class.
+- **Burst capture**: tap the shutter for one photo, or hold it to capture about five frames a second.
+- **Class balance checks**: warnings for empty, small or uneven classes before you export.
+- **Gallery review**: browse and review the images in each class.
+- **Import**: bring in existing class folders or dataset zips.
+- **Export ZIP**: a zip that PyTorch `ImageFolder` and Keras `image_dataset_from_directory` load as is.
+- **Image settings**: choose the size, format and compression images are saved in.
+- **Private by design**: everything runs on-device, with no account and no uploads.
+- **Cross-platform**: Android 7.0+ and iOS 18.2+, on phones and tablets, from one Kotlin Multiplatform codebase.
 
 ## Screenshots
 
