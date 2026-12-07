@@ -74,13 +74,13 @@ images are saved in.
     <td align="center"><img src="docs/assets/screenshots/2.jpg" alt="Dataset with classes, image counts and samples" width="200"></td>
     <td align="center"><img src="docs/assets/screenshots/4.jpg" alt="Class balance with per-class bars" width="200"></td>
     <td align="center"><img src="docs/assets/screenshots/5.jpg" alt="Auto-sort camera matching a bottle" width="200"></td>
-    <td align="center"><img src="docs/assets/screenshots/6.jpg" alt="Auto-sort camera matching a toy" width="200"></td>
+    <td align="center"><img src="docs/assets/screenshots/6.jpg" alt="Auto-sort camera matching kodee" width="200"></td>
   </tr>
   <tr>
     <td align="center"><sub>Classes and samples</sub></td>
     <td align="center"><sub>Class balance</sub></td>
     <td align="center"><sub>Auto-sort: bottle</sub></td>
-    <td align="center"><sub>Auto-sort: toy</sub></td>
+    <td align="center"><sub>Auto-sort: kodee</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/assets/screenshots/8.jpg" alt="Auto-sort camera matching a book" width="200"></td>
