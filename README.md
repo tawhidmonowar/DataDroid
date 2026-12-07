@@ -24,11 +24,11 @@
 
 ## Why DataDroid
 
-In my university Machine Learning course, my team built a dataset of handwritten Bangla characters using photos
-from our phones. Taking the photos was easy. Sorting thousands of them into the right folders by hand was not,
+In my university Machine Learning course, My team was building an Image Dataset using mobile-captured images.
+Taking the photos was easy. Sorting thousands of them into the right folders by hand was not,
 and we had to finish that before we could train anything.
 
-DataDroid is the tool I wish we had. It turns your phone into an image dataset studio: create classes, capture or
+DataDroid is the tool I wish we had. It turns your phone into an image dataset studio, create classes, capture or
 import photos, and let on-device AI sort new images into the right class as you shoot. Images are resized and
 compressed to the size, format and quality you choose, so the dataset stays small. When you're done, export a
 zip that PyTorch `ImageFolder` and Keras `image_dataset_from_directory` load as is. There's no account, and no photo
