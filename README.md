@@ -29,7 +29,8 @@ from our phones. Taking the photos was easy. Sorting thousands of them into the 
 and we had to finish that before we could train anything.
 
 DataDroid is the tool I wish we had. It turns your phone into an image dataset studio: create classes, capture or
-import photos, and let on-device AI sort new images into the right class as you shoot. When you're done, export a
+import photos, and let on-device AI sort new images into the right class as you shoot. Images are resized and
+compressed to the size, format and quality you choose, so the dataset stays small. When you're done, export a
 zip that PyTorch `ImageFolder` and Keras `image_dataset_from_directory` load as is. There's no account, and no photo
 ever leaves your phone.
 
